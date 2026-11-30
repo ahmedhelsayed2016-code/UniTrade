@@ -1,0 +1,141 @@
+# UniTrade — File change log
+
+المشروع مبني على ملف UniTrade.rar المرفوع، وليس مشروعاً جديداً. احتفظت بملفات الحسابات والأصول البصرية والـ package locks الأصلية.
+
+## Added files
+- `README_AR.md`
+- `backend/controllers/cartController.js`
+- `backend/controllers/categoryController.js`
+- `backend/controllers/favoriteController.js`
+- `backend/controllers/moderationController.js`
+- `backend/controllers/productController.js`
+- `backend/controllers/purchaseRequestController.js`
+- `backend/controllers/ratingController.js`
+- `backend/middleware/adminMiddleware.js`
+- `backend/middleware/authMiddleware.js`
+- `backend/middleware/uploadImages.js`
+- `backend/models/Cart.js`
+- `backend/models/Category.js`
+- `backend/models/Favorite.js`
+- `backend/models/Product.js`
+- `backend/models/ProductImage.js`
+- `backend/models/PurchaseRequest.js`
+- `backend/models/Report.js`
+- `backend/models/SellerRating.js`
+- `backend/routes/cartRoutes.js`
+- `backend/routes/categoryRoutes.js`
+- `backend/routes/favoriteRoutes.js`
+- `backend/routes/moderationRoutes.js`
+- `backend/routes/productRoutes.js`
+- `backend/routes/purchaseRequestRoutes.js`
+- `backend/routes/sellerRoutes.js`
+- `backend/services/market.js`
+- `backend/tests/market.test.js`
+- `backend/tests/smoke.mjs`
+- `frontend/src/components/CategoryFilter.jsx`
+- `frontend/src/components/MarketUI.jsx`
+- `frontend/src/components/ProductCard.jsx`
+- `frontend/src/components/ProductForm.jsx`
+- `frontend/src/components/RequestList.jsx`
+- `frontend/src/components/ReviewPanel.jsx`
+- `frontend/src/components/SearchBar.jsx`
+- `frontend/src/pages/Cart.jsx`
+- `frontend/src/pages/Checkout.jsx`
+- `frontend/src/pages/CreateProduct.jsx`
+- `frontend/src/pages/EditProduct.jsx`
+- `frontend/src/pages/Favorites.jsx`
+- `frontend/src/pages/Marketplace.css`
+- `frontend/src/pages/Moderation.jsx`
+- `frontend/src/pages/MyProducts.jsx`
+- `frontend/src/pages/MyRequests.jsx`
+- `frontend/src/pages/ProductDetails.jsx`
+- `frontend/src/pages/SearchPage.jsx`
+- `frontend/src/pages/SellerProfile.jsx`
+- `frontend/src/pages/SellerRequests.jsx`
+- `frontend/src/services/cartService.js`
+- `frontend/src/services/categoryService.js`
+- `frontend/src/services/marketApi.js`
+- `frontend/src/services/productService.js`
+- `frontend/src/services/purchaseService.js`
+- `CHANGES.md`
+
+## Modified files
+- `backend/.env.example`
+- `backend/models/Student.js`
+- `backend/package.json`
+- `backend/routes/authRoutes.js`
+- `backend/server.js`
+- `frontend/src/App.jsx`
+- `frontend/src/components/Navbar.jsx`
+- `frontend/src/components/ProtectedRoute.jsx`
+- `frontend/src/context/AuthContext.jsx`
+- `frontend/src/pages/Home.jsx`
+- `frontend/src/pages/Profile.jsx`
+
+## Main changes
+- Student.js: role default student; existing account data remains.
+- authRoutes.js: reuse authentication middleware and return role.
+- server.js: mount marketplace APIs, initialize models, seed categories, add request origin check and error handling.
+- App.jsx: context and protected marketplace routes; preserve existing login/register/profile and browser back logout.
+- Home.jsx: real API listings, filters and navigation instead of mock listings.
+- Profile.jsx: marketplace and seller-rating links.
+- Empty original Navbar, ProtectedRoute and AuthContext now implemented.
+- package.json: test scripts only; no new npm dependencies.
+- .env.example: replica set example and optional mail settings; actual secrets omitted.
+
+## Design decisions
+- Product model and Product routes were identical in the supplied message; the archive did not contain either, so both were created separately.
+- MongoDB image buffers in separate ProductImage documents; old images retained for order snapshots.
+- Product deletion is soft deletion; purchase history remains.
+- Moderator reviews reports, not preapproval of every listing.
+- Pending requests do not reserve stock; accepting and cancelling accepted requests are transactional.
+- Category slug is validated against the Categories collection.
+- Used existing auth system including password reset; no new auth dependencies.
+- Actual .env, .git, Windows node_modules, frontend/dist, mail outbox, and unrelated Microsoft directory are not included.
+- Backend and frontend live runtime/build have not been verified because Linux native packages and a test MongoDB were unavailable. See README_AR.md.
+
+## Unchanged source files
+- `.gitignore`
+- `backend/.gitignore`
+- `backend/config/db.js`
+- `backend/config/mail.js`
+- `backend/package-lock.json`
+- `backend/routes/accountEmail.js`
+- `backend/routes/authRateLimit.js`
+- `backend/routes/authValidation.js`
+- `frontend/.gitignore`
+- `frontend/FRONTEND_PROGRESS.md`
+- `frontend/README.md`
+- `frontend/eslint.config.js`
+- `frontend/index.html`
+- `frontend/package-lock.json`
+- `frontend/package.json`
+- `frontend/public/favicon.svg`
+- `frontend/public/icons.svg`
+- `frontend/public/market-books.webp`
+- `frontend/public/market-headphones.webp`
+- `frontend/public/market-hero.webp`
+- `frontend/public/market-supplies.webp`
+- `frontend/public/unitrade-icon.png`
+- `frontend/public/walnut-books.webp`
+- `frontend/public/walnut-headphones.webp`
+- `frontend/public/walnut-hero.webp`
+- `frontend/public/walnut-supplies.webp`
+- `frontend/src/App.css`
+- `frontend/src/assets/hero.png`
+- `frontend/src/assets/react.svg`
+- `frontend/src/assets/vite.svg`
+- `frontend/src/components/Brand.jsx`
+- `frontend/src/components/PhotoUpload.jsx`
+- `frontend/src/index.css`
+- `frontend/src/main.jsx`
+- `frontend/src/pages/AccountEmail.jsx`
+- `frontend/src/pages/Home.css`
+- `frontend/src/pages/Login.css`
+- `frontend/src/pages/Login.jsx`
+- `frontend/src/pages/Profile.css`
+- `frontend/src/pages/Register.css`
+- `frontend/src/pages/Register.jsx`
+- `frontend/src/services/api.js`
+- `frontend/src/services/authForm.js`
+- `frontend/vite.config.js`

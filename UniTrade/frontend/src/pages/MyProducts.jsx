@@ -1,0 +1,5 @@
+import {Link} from 'react-router-dom'
+import {Layout,Status,Empty,useLoad,useAction} from '../components/MarketUI'
+import {products} from '../services/productService'
+import ProductCard from '../components/ProductCard'
+export default function MyProducts(){const result=useLoad(products.mine);const action=useAction(result.reload);return <Layout title="My listings" action={<Link className="shop-btn" to="/products/new">+ Sell an item</Link>}><Status loading={result.loading} error={result.error||action.error} notice={action.notice}/>{result.data&&(result.data.products.length?<div className="shop-grid">{result.data.products.map(p=><ProductCard key={p._id} product={p}><Link className="shop-btn secondary" to={`/products/${p._id}/edit`}>Edit</Link><button className="shop-btn danger" disabled={action.busy} onClick={()=>{if(window.confirm('Remove this listing? Existing purchases will be preserved.'))action.run(()=>products.remove(p._id),'Listing removed.')}}>Delete</button></ProductCard>)}</div>:<Empty>No listings yet.</Empty>)}</Layout>}

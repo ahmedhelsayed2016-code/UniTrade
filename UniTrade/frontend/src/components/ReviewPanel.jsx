@@ -1,0 +1,11 @@
+import {useCallback} from 'react'
+import {useAuth} from '../context/AuthContext'
+import {market,sid,name} from '../services/marketApi'
+import {Stars,Status,useLoad,useAction} from './MarketUI'
+function ReviewEditor({endpoint,own,onChange}){
+ const load=useCallback(()=>market.get(endpoint+'/eligibility').then(r=>r.data),[endpoint]);const eligible=useLoad(load);const action=useAction(onChange)
+ return <><Status loading={eligible.loading} error={eligible.error||action.error} notice={action.notice}/>{(eligible.data?.eligible||own)?<form key={own?`${own.rating}-${own.comment}`:'new'} className="shop-form review-form" onSubmit={e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));action.run(()=>market[own?'patch':'post'](endpoint,{...data,rating:Number(data.rating)}),'Review saved.')}}><fieldset disabled={action.busy}><div className="rating-choice">{own?'Edit your rating':'Your rating'}<span className="star-options">{[1,2,3,4,5].map(n=><label key={n}><input type="radio" name="rating" value={n} defaultChecked={n===(own?.rating??5)} required/><span>{n} ★</span></label>)}</span></div><label>Comment (optional)<textarea name="comment" maxLength={500} rows={3} defaultValue={own?.comment||''}/></label><div className="shop-actions"><button className="shop-btn">{own?'Update review':'Submit review'}</button>{own&&<button type="button" className="shop-btn danger" onClick={()=>{if(window.confirm('Delete your review?'))action.run(()=>market.delete(endpoint),'Review removed.')}}>Delete review</button>}</div></fieldset></form>:!eligible.loading&&<p>Only students with a completed purchase can write a review.</p>}</>
+}
+export default function ReviewPanel({endpoint,reviews=[],average=0,count=0,owner,onChange}){
+ const {user}=useAuth();const own=reviews.find(r=>sid(r.student)===sid(user));return <section className="shop-card shop-panel"><h2>Ratings & reviews</h2><p className="rating-summary"><Stars value={average}/> <strong>{average.toFixed(1)}</strong> · {count} reviews</p>{reviews.map(r=><article key={r._id} className="review"><strong>{name(r.student)}</strong> <Stars value={r.rating}/><small>{new Date(r.createdAt).toLocaleDateString()}</small><p>{r.comment}</p></article>)}{user&&sid(user)!==sid(owner)&&<ReviewEditor endpoint={endpoint} own={own} onChange={onChange}/>}</section>
+}
