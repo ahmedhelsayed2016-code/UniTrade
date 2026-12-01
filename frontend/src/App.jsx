@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Home from './pages/Home.jsx'
@@ -6,58 +6,83 @@ import Marketplace from './pages/Marketplace.jsx'
 import Profile from './pages/Profile.jsx'
 import Register from './pages/Register.jsx'
 import api from './services/api.js'
+import { apiMessage } from './services/authForm.js'
 
-async function demoPasswordCheck(password, salt) {
-  const key = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'],
-  )
-  const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, key, 256,
-  )
-  return Array.from(new Uint8Array(bits)).join(',')
-}
-
-function DemoRoutes() {
+function AppRoutes() {
   const navigate = useNavigate()
-  const [account, setAccount] = useState(null)
   const [user, setUser] = useState(null)
+  const [checkingSession, setCheckingSession] = useState(true)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [authError, setAuthError] = useState('')
 
- async function register({ photo, ...fields }) {
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function restoreSession() {
+      try {
+        const { data } = await api.get('/me', { signal: controller.signal })
+        if (!controller.signal.aborted) setUser(data.student)
+      } catch (error) {
+        if (!controller.signal.aborted && error.response?.status !== 401) {
+          setAuthError('Could not check your session. Please try signing in again.')
+        }
+      } finally {
+        if (!controller.signal.aborted) setCheckingSession(false)
+      }
+    }
+
+    restoreSession()
+    return () => controller.abort()
+  }, [])
+
+  async function register(fields) {
     await api.post('/register', fields)
-
     navigate('/login', { replace: true })
-}
-
-  async function login({ email, password }) {
-    if (!account || email.toLowerCase() !== account.profile.email.trim().toLowerCase()) return false
-    if (await demoPasswordCheck(password, account.salt) !== account.check) return false
-    setUser(account.profile)
-    navigate('/profile', { replace: true })
-    return true
   }
 
-  function logout() {
-    setUser(null)
-    navigate('/login', { replace: true })
+  async function login({ email, password }) {
+    setAuthError('')
+    const { data } = await api.post('/login', { email, password })
+    setUser(data.student)
+    navigate('/profile', { replace: true })
+  }
+
+  async function logout() {
+    if (loggingOut) return
+    setLoggingOut(true)
+    setAuthError('')
+    try {
+      await api.post('/logout')
+      setUser(null)
+      navigate('/login', { replace: true })
+    } catch (error) {
+      setAuthError(apiMessage(error, 'Could not log out. Please try again.'))
+    } finally {
+      setLoggingOut(false)
+    }
   }
 
   return (
-    <Routes>
-      <Route path="/" element={<Home user={user} onLogout={logout} />} />
-      <Route path="/register" element={<Register onRegister={register} loginUrl="#/login" />} />
-      <Route path="/login" element={<Login onLogin={login} />} />
-      <Route path="/profile" element={user
-        ? <Profile user={user} onLogout={logout} />
-        : <Navigate to="/login" replace />} />
+    <>
+      {checkingSession && <p className="register-status" role="status">Checking your session…</p>}
+      {authError && <p className="register-status login-error" role="alert">{authError}</p>}
+      <Routes>
+        <Route path="/" element={<Home user={user} onLogout={logout} />} />
+        <Route path="/register" element={<Register onRegister={register} />} />
+        <Route path="/login" element={checkingSession ? null : <Login onLogin={login} />} />
+        <Route path="/profile" element={checkingSession ? null : user
+          ? <Profile user={user} onLogout={logout} />
+          : <Navigate to="/login" replace />} />
         <Route path="/marketplace" element={<Marketplace />} />
-    </Routes>
+      </Routes>
+    </>
   )
 }
 
 export default function App() {
   return (
     <HashRouter>
-      <DemoRoutes />
+      <AppRoutes />
     </HashRouter>
   )
 }

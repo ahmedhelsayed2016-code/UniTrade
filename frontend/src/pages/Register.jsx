@@ -21,7 +21,6 @@ function Field({ name, label, children }) {
 
 export default function Register({ onRegister }) {
   const [form, setForm] = useState(initialForm)
-  const [photo, setPhoto] = useState(null)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -34,7 +33,6 @@ export default function Register({ onRegister }) {
     const error = file ? photoError(file) : ''
     input.setCustomValidity(error)
     if (error) input.reportValidity()
-    setPhoto(error ? null : file ?? null)
   }
 
   function handleChange(event) {
@@ -66,7 +64,7 @@ export default function Register({ onRegister }) {
     setIsSubmitting(true)
     setMessage('')
     try {
-      await onRegister({ ...form, photo })
+      await onRegister({ ...form, confirmPassword })
     } catch (error) {
       setMessage(apiMessage(error, 'We couldn’t create your account. Please try again.'))
     } finally {

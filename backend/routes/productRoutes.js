@@ -1,10 +1,31 @@
 import express from "express";
+import mongoose from "mongoose";
 import Product from "../models/Product.js";
+import { getSessionStudent, requireStudent } from "./middleware/requireStudent.js";
+import { ProductInputError, productFields, readProductImage } from "./productInput.js";
 
 const router = express.Router();
+const readProductBody = express.json({ limit: "750kb" });
+
+function validateProductId(req, res, next) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+        return res.status(400).json({ message: "Invalid listing ID." });
+    }
+    next();
+}
+
+function ownedListing(req) {
+    return {
+        _id: req.params.id,
+        seller: req.student._id,
+        status: { $ne: "removed" }
+    };
+}
 
 router.get("/", async (req, res) => {
     const { search = "" } = req.query;
+
+
 
     if (typeof search !== "string") {
         return res.status(400).json({ message: "Provide a single search term." });
@@ -104,5 +125,132 @@ router.get("/", async (req, res) => {
         res.status(500).json({ message: "Could not load products." });
     }
 });
+
+
+
+
+
+
+
+
+
+
+router.get("/mine", requireStudent, async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const products = await Product.find({
+        seller: req.student._id,
+        status: { $ne: "removed" }
+    }).sort({ createdAt: -1 });
+    res.json(products);
+});
+
+router.get("/mine/:id", requireStudent, validateProductId, async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const product = await Product.findOne(ownedListing(req));
+    if (!product) {
+        return res.status(404).json({ message: "Listing not found." });
+    }
+    res.json(product);
+});
+
+router.get("/:id/image", validateProductId, async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    let product = await Product.findOne({
+        _id: req.params.id,
+        status: "available"
+    }).select("+image");
+
+    if (!product) {
+        const student = await getSessionStudent(req);
+        if (student) {
+            product = await Product.findOne({
+                _id: req.params.id,
+                seller: student._id,
+                status: { $ne: "removed" }
+            }).select("+image");
+        }
+    }
+
+    if (!product?.image?.length) {
+        return res.status(404).json({ message: "Listing image not found." });
+    }
+    return res.type("image/webp").send(product.image);
+});
+
+router.get("/:id", validateProductId, async (req, res) => {
+    const product = await Product.findOne({
+        _id: req.params.id,
+        status: "available"
+    }).populate("seller", "firstName lastName");
+
+    if (!product) {
+        return res.status(404).json({ message: "Listing not found." });
+    }
+    res.json(product);
+});
+
+router.post("/", requireStudent, readProductBody, async (req, res) => {
+    const fields = productFields(req.body);
+    const image = await readProductImage(req.body?.imageData);
+
+    const product = new Product({ ...fields, seller: req.student._id, image });
+    product.imageUrl = `/api/products/${product.id}/image`;
+
+    await product.save();
+    res.status(201).json(product);
+});
+
+router.patch("/:id", requireStudent, validateProductId, readProductBody, async (req, res) => {
+    const updates = productFields(req.body);
+
+    if (req.body?.imageData !== undefined) {
+        updates.image = await readProductImage(req.body.imageData);
+        updates.imageUrl = `/api/products/${req.params.id}/image`;
+    }
+
+    const product = await Product.findOneAndUpdate(
+        ownedListing(req),
+        { $set: updates },
+        { returnDocument: "after", runValidators: true }
+    );
+
+    if (!product) {
+        return res.status(404).json({ message: "Listing not found." });
+    }
+    res.json(product);
+});
+
+router.delete("/:id", requireStudent, validateProductId, async (req, res) => {
+    const result = await Product.updateOne(
+        ownedListing(req),
+        { $set: { status: "removed" } }
+    );
+
+    if (result.matchedCount === 0) {
+        return res.status(404).json({ message: "Listing not found." });
+    }
+    res.sendStatus(204);
+});
+
+router.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+
+    if (error.type === "entity.too.large") {
+        return res.status(413).json({ message: "The listing request is too large." });
+    }
+    if (error.type === "entity.parse.failed") {
+        return res.status(400).json({ message: "Send a valid JSON request." });
+    }
+    if (error instanceof ProductInputError) {
+        return res.status(400).json({ message: error.message });
+    }
+    if (error.name === "ValidationError") {
+        return res.status(400).json({ message: "Check the listing fields and try again." });
+    }
+
+    console.error("Product request failed:", error.name);
+    res.status(500).json({ message: "Could not complete the listing request." });
+});
+
 
 export default router;

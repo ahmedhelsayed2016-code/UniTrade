@@ -15,6 +15,7 @@ const productSchema = new mongoose.Schema({
         enum: ["new", "like-new", "used"]
     },
     imageUrl: { type: String, trim: true },
+    image: { type: Buffer, select: false },
     seller: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Student",
@@ -26,6 +27,13 @@ const productSchema = new mongoose.Schema({
         default: "pending",
         required: true
     }
-}, { timestamps: true });
-
+}, {
+    timestamps: true,
+    toJSON: {
+        transform(_document, listing) {
+            delete listing.image;
+            return listing;
+        }
+    }
+});
 export default mongoose.model("Product", productSchema);

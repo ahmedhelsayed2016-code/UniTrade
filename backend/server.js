@@ -11,14 +11,14 @@ import { localMailEnabled, outboxPath } from "./config/mail.js";
 
 const app = express();
 
-app.use(express.json());
+
 app.use(cookieParser());
 app.use(cors({
     origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
     credentials: true
 }));
 
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", express.json(), authRoutes);
 app.use("/api/products", productRoutes);
 
 const frontendFolder = fileURLToPath(new URL("../frontend/dist/", import.meta.url));
