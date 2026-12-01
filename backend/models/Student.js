@@ -8,7 +8,7 @@ const studentSchema = new mongoose.Schema({
     email: { type: String, required: true, trim: true, lowercase: true, unique: true },
     password: { type: String, required: true, minlength: 8, select: false },
     birthDate: { type: Date, required: true },
-    university: { type: String, required: true, trim: true },
+    university: { type: String, required: true, trim: true , lowercase: true},
     otherUniversity: {
         type: String,
         trim: true,

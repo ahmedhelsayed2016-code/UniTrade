@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import connectDB from "./config/db.js";
 import Student from "./models/Student.js";
 import authRoutes from "./routes/authRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
+import { localMailEnabled, outboxPath } from "./config/mail.js";
 
 const app = express();
 
@@ -17,6 +19,7 @@ app.use(cors({
 }));
 
 app.use("/api/auth", authRoutes);
+app.use("/api/products", productRoutes);
 
 const frontendFolder = fileURLToPath(new URL("../frontend/dist/", import.meta.url));
 app.use(express.static(frontendFolder));
@@ -29,6 +32,8 @@ await connectDB();
 await Student.init();
 
 const port = process.env.PORT || 5000;
-app.listen(port, () => {
+// Keep the local mail outbox on the loopback interface.
+app.listen(port, localMailEnabled() ? "127.0.0.1" : undefined, () => {
     console.log(`Server listening on http://localhost:${port}`);
+    if (localMailEnabled()) console.log(`Development email outbox: ${outboxPath()}`);
 });
