@@ -1,183 +1,200 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import { getProduct } from '../services/productService.js'
+import { createRequest, reportProduct } from '../services/communityService.js'
+import { addToCart, addToFavorites } from '../services/commerceService.js'
+import { getProductReviews } from '../services/reviewService.js'
 import { apiMessage } from '../services/authForm.js'
 
 function displayLabel(value = '') {
   const text = value.replaceAll('-', ' ')
-
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-function ProductDetails({ id }) {
+function ReviewSection({ productId }) {
+  const [data, setData] = useState({ reviews: [], reviewCount: 0, averageRating: 0 })
+  const [error, setError] = useState('')
 
+  useEffect(() => {
+    const controller = new AbortController()
+    async function load() {
+      try {
+        const result = await getProductReviews(productId, controller.signal)
+        if (!controller.signal.aborted) setData(result)
+      } catch (failure) {
+        if (!controller.signal.aborted) setError(apiMessage(failure, 'Could not load reviews.'))
+      }
+    }
+    load()
+    return () => controller.abort()
+  }, [productId])
+
+  return (
+    <section className="listing-panel review-section">
+      <div className="listing-heading">
+        <div><h2>Reviews and Ratings</h2><p className="listing-muted">Feedback from students who completed an exchange.</p></div>
+        <div className="review-summary"><strong>{data.averageRating ? data.averageRating.toFixed(1) : '—'} ★</strong><span>{data.reviewCount} {data.reviewCount === 1 ? 'review' : 'reviews'}</span></div>
+      </div>
+      {error && <p className="listing-error" role="alert">{error}</p>}
+      {!error && data.reviews.length === 0 && <p className="listing-muted">No reviews yet. Reviews become available after a completed exchange.</p>}
+      <div className="review-list">
+        {data.reviews.map(review => (
+          <article className="review-card" key={review._id}>
+            <div className="review-card-heading">
+              <strong>{review.reviewer ? `${review.reviewer.firstName} ${review.reviewer.lastName}` : 'Student'}</strong>
+              <span className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
+            </div>
+            {review.comment && <p>{review.comment}</p>}
+            <small>{new Date(review.createdAt).toLocaleDateString()}</small>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function ProductDetails({ id, user }) {
+  const navigate = useNavigate()
   const [product, setProduct] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [failedImage, setFailedImage] = useState(false)
+  const [mode, setMode] = useState('')
+  const [message, setMessage] = useState('')
+  const [notice, setNotice] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-
     const controller = new AbortController()
-
     async function loadProduct() {
-
       try {
-
         const data = await getProduct(id, controller.signal)
-
-        if (!controller.signal.aborted) {
-          setProduct(data)
-        }
-
+        if (!controller.signal.aborted) setProduct(data)
       } catch (failure) {
-
-        if (!controller.signal.aborted) {
-          setError(
-            apiMessage(failure, 'Could not load the product.')
-          )
-        }
-
+        if (!controller.signal.aborted) setError(apiMessage(failure, 'Could not load the product.'))
       } finally {
-
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
-
     loadProduct()
-
     return () => controller.abort()
-
   }, [id])
+
+  function requireLogin() {
+    if (user) return true
+    navigate('/login', { state: { from: `/products/${id}` } })
+    return false
+  }
+
+  function openForm(nextMode) {
+    if (!requireLogin()) return
+    setMode(nextMode)
+    setMessage('')
+    setNotice('')
+    setActionError('')
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (busy || !message.trim()) return
+    setBusy(true)
+    setActionError('')
+    try {
+      if (mode === 'contact') {
+        await createRequest(id, message.trim())
+        navigate('/requests')
+      } else {
+        await reportProduct(id, message.trim())
+        setNotice('Report submitted to the moderators.')
+        setMode('')
+        setMessage('')
+      }
+    } catch (failure) {
+      setActionError(apiMessage(failure, 'Could not submit your request.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function runCommerceAction(action, successMessage) {
+    if (!requireLogin() || busy) return
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await action(id)
+      setNotice(successMessage)
+    } catch (failure) {
+      setActionError(apiMessage(failure, 'Could not complete this action.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const isOwner = Boolean(user && product?.seller?._id && String(user.id) === String(product.seller._id))
 
   return (
     <div className="market-page">
-
       <header className="market-header">
-
         <nav className="market-width listing-nav">
-
           <Brand className="market-brand" />
-
           <Link to="/marketplace">Marketplace</Link>
-
+          {user && <><Link to="/cart">My Cart</Link><Link to="/favorites">Favorites</Link><Link to="/requests">Requests</Link></>}
         </nav>
-
       </header>
-
       <main className="listing-page">
-
-        <Link className="listing-back" to="/marketplace">
-          ← Back to Marketplace
-        </Link>
-
+        <Link className="listing-back" to="/marketplace">← Back to Marketplace</Link>
         {loading && <p>Loading product...</p>}
-
-        {error && (
-          <p className="listing-error" role="alert">
-            {error}
-          </p>
-        )}
-
-        {product && (
-
-          <>
-
-            <div className="listing-panel listing-detail-grid">
-
-              <div className="listing-detail-image">
-
-                {product.imageUrl && !failedImage ? (
-
-                  <img
-                    src={product.imageUrl}
-                    alt={product.title}
-                    onError={() => setFailedImage(true)}
-                  />
-
-                ) : (
-
-                  <span>No image available</span>
-
-                )}
-
-              </div>
-
-              <div className="listing-detail-info">
-
-                <p className="listing-muted">
-                  {displayLabel(product.category)}
-                </p>
-
-                <h1>{product.title}</h1>
-
-                <strong className="listing-detail-price">
-                  EGP {product.price.toLocaleString('en-EG')}
-                </strong>
-
-                <p>
-                  Condition: {displayLabel(product.condition)}
-                </p>
-
-                <p className={`listing-status status-${product.status}`}>
-                  {product.status}
-                </p>
-
-                <div className="listing-seller">
-
-                  <h2>Seller information</h2>
-
-                  <p>
-                    {product.seller
-                      ? `${product.seller.firstName} ${product.seller.lastName}`
-                      : 'Unknown seller'}
-                  </p>
-
-                </div>
-
-                <div className="listing-actions">
-
-                  <button className="listing-button" disabled>
-                    Contact Seller
-                  </button>
-
-                  <button
-                    className="listing-button listing-secondary"
-                    disabled
-                  >
-                    Add to Cart
-                  </button>
-
-                </div>
-
-              </div>
-
+        {error && <p className="listing-error" role="alert">{error}</p>}
+        {product && <>
+          <div className="listing-panel listing-detail-grid">
+            <div className="listing-detail-image">
+              {product.imageUrl && !failedImage
+                ? <img src={product.imageUrl} alt={product.title} onError={() => setFailedImage(true)} />
+                : <span>No image available</span>}
             </div>
-
-            <section className="listing-panel listing-description">
-
-              <h2>Description</h2>
-
-              <p>{product.description}</p>
-
-            </section>
-
-          </>
-
-        )}
-
+            <div className="listing-detail-info">
+              <p className="listing-muted">{displayLabel(product.category)}</p>
+              <h1>{product.title}</h1>
+              <strong className="listing-detail-price">EGP {Number(product.price).toLocaleString('en-EG')}</strong>
+              <p>Condition: {displayLabel(product.condition)}</p>
+              <p className={`listing-status status-${product.status}`}>{product.status}</p>
+              <div className="listing-seller">
+                <h2>Seller information</h2>
+                <p>{product.seller ? `${product.seller.firstName} ${product.seller.lastName}` : 'Unknown seller'}</p>
+              </div>
+              {isOwner ? <div className="listing-actions"><Link className="listing-button" to={`/products/${id}/edit`}>Edit listing</Link></div> : <div className="listing-actions">
+                <button className="listing-button" disabled={busy} onClick={() => openForm('contact')}>Contact seller / Request purchase</button>
+                <button className="listing-button listing-secondary" disabled={busy} onClick={() => runCommerceAction(addToCart, 'Product added to your cart.')}>Add to Cart</button>
+                <button className="listing-button listing-secondary" disabled={busy} onClick={() => runCommerceAction(addToFavorites, 'Product saved to your favorites.')}>Save to Favorites</button>
+                <button className="listing-button listing-danger" disabled={busy} onClick={() => openForm('report')}>Report listing</button>
+              </div>}
+              {notice && <p className="community-success" role="status">{notice}</p>}
+              {actionError && <p className="listing-error" role="alert">{actionError}</p>}
+              {mode && <form className="community-form" onSubmit={handleSubmit}>
+                <label>{mode === 'contact' ? 'Message to the seller' : 'Reason for reporting'}
+                  <textarea value={message} onChange={event => setMessage(event.target.value)} maxLength={500} rows={4} required disabled={busy}
+                    placeholder={mode === 'contact' ? 'Is this still available? When can we meet?' : 'Explain the problem with this listing.'} />
+                </label>
+                {mode === 'contact' && <p className="listing-muted">This starts a purchase request and a private conversation.</p>}
+                <div className="listing-actions">
+                  <button type="button" className="listing-button listing-secondary" disabled={busy} onClick={() => setMode('')}>Cancel</button>
+                  <button className="listing-button" disabled={busy}>{busy ? 'Sending...' : mode === 'contact' ? 'Send request' : 'Submit report'}</button>
+                </div>
+              </form>}
+            </div>
+          </div>
+          <section className="listing-panel listing-description"><h2>Description</h2><p>{product.description}</p></section>
+          <ReviewSection productId={id} />
+        </>}
       </main>
-
     </div>
   )
 }
 
-export default function ItemDetails() {
-
+export default function ItemDetails({ user }) {
   const { id } = useParams()
-
-  return <ProductDetails key={id} id={id} />
+  return <ProductDetails key={id} id={id} user={user} />
 }

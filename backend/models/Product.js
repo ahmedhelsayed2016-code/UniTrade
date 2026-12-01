@@ -5,35 +5,22 @@ const productSchema = new mongoose.Schema({
     description: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 },
     category: {
-        type: String,
-        required: true,
+        type: String, required: true,
         enum: ["textbooks", "electronics", "university-supplies", "accessories", "others"]
     },
-    condition: {
-        type: String,
-        required: true,
-        enum: ["new", "like-new", "used"]
-    },
+    condition: { type: String, required: true, enum: ["new", "like-new", "used"] },
     imageUrl: { type: String, trim: true },
     image: { type: Buffer, select: false },
-    seller: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Student",
-        required: true
-    },
+    seller: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: true },
     status: {
         type: String,
-        enum: ["pending", "available", "sold", "removed"],
-        default: "pending",
-        required: true
+        enum: ["pending", "available", "reserved", "sold", "rejected", "removed"],
+        default: "pending", required: true
     }
 }, {
     timestamps: true,
     toJSON: {
-        transform(_document, listing) {
-            delete listing.image;
-            return listing;
-        }
+        transform(_document, listing) { delete listing.image; return listing; }
     }
 });
 export default mongoose.model("Product", productSchema);

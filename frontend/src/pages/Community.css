@@ -1,0 +1,23 @@
+.community-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 20px; }
+.community-card { overflow-wrap: anywhere; }
+.community-card h2 { font-size: clamp(19px, 3vw, 25px); margin-bottom: 6px; }
+.community-card .listing-heading { align-items: flex-start; }
+.community-form { display: grid; gap: 12px; margin-top: 20px; }
+.community-form label { display: grid; gap: 8px; font-weight: 600; }
+.community-form textarea { width: 100%; resize: vertical; padding: 12px; border: 1px solid #c6b39d; border-radius: 8px; background: #fdf9f3; color: #38251d; font: inherit; font-weight: 400; }
+.community-form textarea:focus { outline: 2px solid #b89a63; outline-offset: 2px; }
+.community-form .listing-actions { margin-top: 0; }
+.community-reply { justify-items: end; }
+.community-reply label { width: 100%; }
+.community-messages { background: #f0e8dd; padding: 14px; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; margin-top: 18px; max-height: 340px; overflow-y: auto; }
+.community-message { max-width: 85%; align-self: flex-start; padding: 10px 14px; border-radius: 10px; background: #fffaf3; border: 1px solid #ded0bf; }
+.community-message p, .community-report p, .community-description { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 5px; }
+.community-mine { align-self: flex-end; background: #e3d4c0; }
+.community-success { background: #dce9dc; color: #345b34; border-radius: 8px; padding: 12px; margin-top: 12px; }
+.community-preview { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: start; }
+.community-preview h3 { font-size: 22px; margin-bottom: 6px; }
+.community-report { border-left: 4px solid #a65d46; background: #f8e9df; padding: 12px 16px; border-radius: 8px; margin-top: 16px; }
+.status-accepted, .status-completed { background: #dce9dc; color: #345b34; }
+.status-reserved { background: #f5e6c8; color: #896121; }
+.status-rejected, .status-removed, .status-cancelled { background: #fbe7e3; color: #9c3737; }
+@media (max-width: 600px) { .community-preview { grid-template-columns: 90px minmax(0, 1fr); gap: 12px; } .community-message { max-width: 96%; } .community-tabs .listing-button { flex: 1; } }
