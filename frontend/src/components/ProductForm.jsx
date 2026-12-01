@@ -1,0 +1,14 @@
+import {useState} from 'react'
+import {Link} from 'react-router-dom'
+import {Status,Photo,useAction} from './MarketUI'
+const readFile=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read image.'));reader.readAsDataURL(file)})
+export default function ProductForm({initial,categories,onSave}){
+  const [keep,setKeep]=useState(initial?.images||[]),[files,setFiles]=useState([])
+  const action=useAction()
+  async function submit(e){e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));delete values.photos;await action.run(async()=>{
+    if(keep.length+files.length<1||keep.length+files.length>5)throw new Error('Choose one to five images.');
+    if(files.some(f=>f.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type)))throw new Error('Use JPG, PNG or WebP files of at most 2 MB each.');
+    await onSave({...values,price:Number(values.price),amount:Number(values.amount),images:await Promise.all(files.map(readFile)),...(initial?{keepImages:keep}:{})})
+  })}
+  return <form className="shop-card shop-form" onSubmit={submit}><Status {...action}/><fieldset disabled={action.busy}><label>Product title<input name="title" required maxLength={200} defaultValue={initial?.title}/></label><label>Description<textarea name="description" required maxLength={1000} rows={5} defaultValue={initial?.description}/></label><div className="shop-fields"><label>Price (EGP)<input name="price" type="number" min="0" max="10000000" step="0.01" required defaultValue={initial?.price}/></label><label>Available quantity<input name="amount" type="number" min="0" max="100000" step="1" required defaultValue={initial?.amount??1}/></label><label>Category<select name="category" required defaultValue={initial?.category??''}><option value="" disabled>Select category</option>{categories.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label><label>Condition<select name="condition" required defaultValue={initial?.condition??''}><option value="" disabled>Select condition</option><option value="new">New</option><option value="like-new">Like new</option><option value="used">Used</option></select></label></div><label>Photos (1–5, up to 2 MB each)<input name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e=>setFiles(Array.from(e.target.files))}/></label>{keep.length>0&&<div className="shop-thumbs">{keep.map(src=><div key={src}><Photo src={src}/><button type="button" className="shop-btn secondary" onClick={()=>setKeep(keep.filter(x=>x!==src))}>Remove</button></div>)}</div>}{files.length>0&&<p>{files.map(f=>f.name).join(', ')}</p>}<div className="shop-actions"><button className="shop-btn">{action.busy?'Saving…':'Save listing'}</button><Link className="shop-btn secondary" to="/my-products">Cancel</Link></div></fieldset></form>
+}

@@ -1,0 +1,1 @@
+export default function CategoryFilter({categories=[],defaultValue}){return <select name="category" defaultValue={defaultValue}><option value="">All categories</option>{(categories||[]).map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select>}

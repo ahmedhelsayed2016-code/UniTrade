@@ -1,0 +1,4 @@
+import {Link} from 'react-router-dom'
+import {price,name} from '../services/marketApi'
+import {Photo,Stars} from './MarketUI'
+export default function ProductCard({product:p,children}){return <article className="shop-card product-card"><Link to={`/products/${p._id}`}><Photo className="product-cover" src={p.images?.[0]||p.image} alt={p.title}/></Link><div className="product-body"><div className="shop-meta"><span>{p.category}</span><span>{p.condition}</span></div><Link className="product-title" to={`/products/${p._id}`}>{p.title}</Link><strong className="shop-price">{price(p.price)}</strong><p>{p.amount>0&&p.isAvailable?'In stock: '+p.amount:'Sold out'}{p.seller?.username?' · '+name(p.seller):''}</p><p><Stars value={p.averageRating||0}/> {p.averageRating||0} ({p.ratingsCount||0})</p>{children&&<div className="shop-actions">{children}</div>}</div></article>}

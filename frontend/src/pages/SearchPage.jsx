@@ -1,0 +1,13 @@
+import {useCallback} from 'react'
+import {useSearchParams} from 'react-router-dom'
+import {products} from '../services/productService'
+import {getCategories} from '../services/categoryService'
+import {Layout,Status,Empty,useLoad} from '../components/MarketUI'
+import ProductCard from '../components/ProductCard'
+import CategoryFilter from '../components/CategoryFilter'
+export default function SearchPage(){
+ const [params,setParams]=useSearchParams();const query=params.toString();const load=useCallback(()=>products.list(Object.fromEntries(new URLSearchParams(query))),[query]);const result=useLoad(load);const cats=useLoad(getCategories)
+ function filter(e){e.preventDefault();const f=new FormData(e.currentTarget);setParams(Object.fromEntries([...f].filter(([,v])=>v!=='')))}
+ function page(n){const p=new URLSearchParams(params);p.set('page',n);setParams(p)}
+ return <Layout title="Find your next campus essential" subtitle="Browse real listings from your fellow students."><form key={query} className="shop-card shop-filters" onSubmit={filter}><label>Search<input type="search" name="search" defaultValue={params.get('search')||''} placeholder="Books, calculators…"/></label><label>Category<CategoryFilter key={cats.data?.length||0} categories={cats.data} defaultValue={params.get('category')||''}/></label><label>Min price<input name="minPrice" type="number" min="0" step="0.01" defaultValue={params.get('minPrice')||''}/></label><label>Max price<input name="maxPrice" type="number" min="0" step="0.01" defaultValue={params.get('maxPrice')||''}/></label><label>Sort<select name="sort" defaultValue={params.get('sort')||'newest'}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="priceAsc">Price: low to high</option><option value="priceDesc">Price: high to low</option><option value="rating">Top rated</option></select></label><button className="shop-btn">Apply</button><button type="button" className="shop-btn secondary" onClick={()=>setParams({})}>Clear</button></form><Status loading={result.loading||cats.loading} error={result.error||cats.error}/>{!result.loading&&result.data&&<><p className="shop-count">{result.data.total} listings</p>{result.data.products.length?<div className="shop-grid">{result.data.products.map(p=><ProductCard key={p._id} product={p}/>)}</div>:<Empty>No matching listings.</Empty>}<div className="shop-actions"><button className="shop-btn secondary" disabled={result.data.page<=1} onClick={()=>page(result.data.page-1)}>Previous</button><span>Page {result.data.page} of {Math.max(1,result.data.pages)}</span><button className="shop-btn secondary" disabled={result.data.page>=result.data.pages} onClick={()=>page(result.data.page+1)}>Next</button></div></>}</Layout>
+}
