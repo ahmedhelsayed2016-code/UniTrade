@@ -24,8 +24,11 @@ export default function ProductResults({ query, emptyMessage }) {
         }
 
         const items = await response.json()
-        setTotal(Number(response.headers.get('X-Total-Count') ?? items.length))
-        setProducts(items)
+        if (!Array.isArray(items)) throw new Error('Invalid products response.')
+        if (controller.signal.aborted) return
+        const validItems = items.filter(item => item && item._id)
+        setTotal(Number(response.headers.get('X-Total-Count') ?? validItems.length))
+        setProducts(validItems)
       } catch {
         if (!controller.signal.aborted) {
           setError('Could not load products. Please try again later.')

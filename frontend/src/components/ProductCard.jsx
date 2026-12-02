@@ -4,7 +4,7 @@ import './ProductCard.css'
 
 function displayLabel(value = '') {
 
-  const text = value.replaceAll('-', ' ')
+  const text = String(value ?? '').replaceAll('-', ' ')
 
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
@@ -20,7 +20,8 @@ export default function ProductCard({ product }) {
     condition,
     status,
     imageUrl,
-    seller
+    seller,
+    sellerRating
   } = product
 
   const showImage = imageUrl && imageUrl !== failedImageUrl
@@ -73,7 +74,7 @@ export default function ProductCard({ product }) {
           <h3>{title}</h3>
 
           <strong className="product-card-price">
-            EGP {price.toLocaleString('en-EG')}
+            EGP {Number(price ?? 0).toLocaleString('en-EG')}
           </strong>
 
           <div className="product-card-footer">
@@ -83,6 +84,12 @@ export default function ProductCard({ product }) {
             </span>
 
             <span>{displayLabel(status)}</span>
+
+            <span>
+              {sellerRating?.reviewCount > 0 && Number.isFinite(sellerRating.averageRating)
+                ? <>Seller rating: <strong>★ {sellerRating.averageRating.toFixed(1)}/5</strong> ({sellerRating.reviewCount} {sellerRating.reviewCount === 1 ? 'review' : 'reviews'})</>
+                : sellerRating?.reviewCount === 0 ? 'No seller reviews yet' : 'Seller rating unavailable'}
+            </span>
 
           </div>
 

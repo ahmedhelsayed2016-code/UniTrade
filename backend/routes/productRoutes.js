@@ -2,6 +2,7 @@ import express from "express";
 import mongoose from "mongoose";
 import Product from "../models/Product.js";
 import PurchaseRequest, { includesProducts } from "../models/PurchaseRequest.js";
+import { sellerRatingSummaries } from "../models/Review.js";
 import Report from "../models/Report.js";
 import { getSessionStudent, requireStudent } from "./middleware/requireStudent.js";
 import { ProductInputError, productFields, readProductImage } from "./productInput.js";
@@ -75,8 +76,9 @@ router.get("/", async (req, res) => {
     }
     const products = await Product.find(filter).sort(sortOptions[sort]).limit(limit).populate("seller", "firstName lastName");
     const total = limit && products.length === limit ? await Product.countDocuments(filter) : products.length;
+    const ratings = await sellerRatingSummaries(products.filter(product => product.seller).map(product => product.seller._id));
     res.set("X-Total-Count", String(total));
-    res.json(products);
+    res.json(products.map(product => ({ ...product.toJSON(), sellerRating: ratings.get(String(product.seller?._id)) ?? { reviewCount: 0, averageRating: null } })));
 });
 
 router.get("/mine", requireStudent, async (req, res) => {
@@ -134,7 +136,7 @@ router.patch("/:id", requireStudent, validateProductId, readProductBody, async (
         });
         if (!listing) return null;
         if (!listing.imageUrl) throw new ProductInputError("Add a product photo before saving this listing.");
-        await PurchaseRequest.updateMany({ ...includesProducts([listing._id]), status: "pending" }, { $set: { status: "cancelled" } }, { session });
+        await PurchaseRequest.updateMany({ ...includesProducts([listing._id]), status: { $in: ["pending", "inquiry"] } }, { $set: { status: "cancelled" } }, { session });
         return listing;
     });
     if (!product) return res.status(404).json({ message: "Editable listing not found. Reserved or sold listings cannot be edited." });
@@ -145,7 +147,7 @@ router.delete("/:id", requireStudent, validateProductId, async (req, res) => {
     const removed = await mongoose.connection.transaction(async session => {
         const result = await Product.updateOne(editableListing(req), { $set: { status: "removed" } }, { session });
         if (!result.matchedCount) return false;
-        await PurchaseRequest.updateMany({ ...includesProducts([req.params.id]), status: "pending" }, { $set: { status: "cancelled" } }, { session });
+        await PurchaseRequest.updateMany({ ...includesProducts([req.params.id]), status: { $in: ["pending", "inquiry"] } }, { $set: { status: "cancelled" } }, { session });
         await Report.updateMany({ product: req.params.id, status: "open" }, { $set: { status: "resolved", resolution: "removed" } }, { session });
         return true;
     });

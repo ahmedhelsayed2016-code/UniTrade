@@ -3,48 +3,63 @@ import { Link, useParams, useNavigate } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import SellerRating from '../components/SellerRating.jsx'
 import { getProduct } from '../services/productService.js'
-import { createRequest, reportProduct } from '../services/communityService.js'
+import { createRequest, contactSeller, reportProduct } from '../services/communityService.js'
 import { addToCart, addToFavorites } from '../services/commerceService.js'
-import { getProductReviews } from '../services/reviewService.js'
+import { getProductReviews, getSellerReviews } from '../services/reviewService.js'
 import { apiMessage } from '../services/authForm.js'
 
 function displayLabel(value = '') {
-  const text = value.replaceAll('-', ' ')
+  const text = String(value ?? '').replaceAll('-', ' ')
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-function ReviewSection({ productId }) {
-  const [data, setData] = useState({ reviews: [], reviewCount: 0, averageRating: 0 })
+function ReviewSection({ sellerId, productId }) {
+  const sellerFeedback = Boolean(sellerId)
+  const [data, setData] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
       try {
-        const result = await getProductReviews(productId, controller.signal)
-        if (!controller.signal.aborted) setData(result)
+        const result = sellerFeedback
+          ? await getSellerReviews(sellerId, controller.signal)
+          : await getProductReviews(productId, controller.signal)
+        if (!controller.signal.aborted) {
+          if (!result || !Array.isArray(result.reviews)) {
+            throw new Error('Review response is missing the review list.')
+          }
+          setData(result)
+        }
       } catch (failure) {
         if (!controller.signal.aborted) setError(apiMessage(failure, 'Could not load reviews.'))
       }
     }
     load()
     return () => controller.abort()
-  }, [productId])
+  }, [sellerId, productId, sellerFeedback])
+
+  if (!sellerFeedback && (!data || !data.reviewCount) && !error) return null
+  if (!data) return <section className="listing-panel review-section">
+    <h2>{sellerFeedback ? 'Seller reviews' : 'Reviews for this item'}</h2>
+    {error ? <p className="listing-error" role="alert">{error}</p> : <p className="listing-muted">Loading reviews...</p>}
+  </section>
 
   return (
     <section className="listing-panel review-section">
       <div className="listing-heading">
-        <div><h2>Reviews for this item</h2><p className="listing-muted">Feedback from students who completed an exchange.</p></div>
-        <div className="review-summary"><strong>{data.averageRating ? data.averageRating.toFixed(1) : '—'} ★</strong><span>{data.reviewCount} {data.reviewCount === 1 ? 'review' : 'reviews'}</span></div>
+        <div><h2>{sellerFeedback ? 'Seller reviews' : 'Reviews for this item'}</h2><p className="listing-muted">{sellerFeedback ? 'Feedback across all completed exchanges with this seller.' : 'Feedback from completed exchanges involving this item.'}</p></div>
+        <div className="review-summary"><strong>{data.reviewCount > 0 && Number.isFinite(data.averageRating) ? data.averageRating.toFixed(1) : '—'} ★</strong><span>{data.reviewCount} {data.reviewCount === 1 ? 'review' : 'reviews'}</span></div>
       </div>
       {error && <p className="listing-error" role="alert">{error}</p>}
-      {!error && data.reviews.length === 0 && <p className="listing-muted">No reviews yet. Reviews become available after a completed exchange.</p>}
+      {!error && data.reviews.length === 0 && <p className="listing-muted">{sellerFeedback ? 'No seller reviews yet.' : 'No reviews for this item yet.'}</p>}
+      {data.reviewCount > data.reviews.length && <p className="listing-muted">Showing the latest {data.reviews.length} reviews.</p>}
       <div className="review-list">
         {data.reviews.map(review => (
           <article className="review-card" key={review._id}>
             <div className="review-card-heading">
               <strong>{review.reviewer ? `${review.reviewer.firstName} ${review.reviewer.lastName}` : 'Student'}</strong>
-              <span className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
+              <span className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(Math.max(0, Math.min(5, Math.trunc(Number(review.rating) || 0))))}{'☆'.repeat(5 - Math.max(0, Math.min(5, Math.trunc(Number(review.rating) || 0))))}</span>
             </div>
             {review.comment && <p>{review.comment}</p>}
             <small>{new Date(review.createdAt).toLocaleDateString()}</small>
@@ -104,7 +119,7 @@ function ProductDetails({ id, user }) {
     setActionError('')
     try {
       if (mode === 'contact') {
-        await createRequest(id, message.trim())
+        await contactSeller(id, message.trim())
         navigate('/requests')
       } else {
         await reportProduct(id, message.trim())
@@ -114,6 +129,23 @@ function ProductDetails({ id, user }) {
       }
     } catch (failure) {
       setActionError(apiMessage(failure, 'Could not submit your request.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function buyNow() {
+    if (!requireLogin() || busy) return
+    if (!window.confirm(`Send a purchase request for ${product.title}?`)) return
+    setBusy(true)
+    setActionError('')
+    setNotice('')
+    setMode('')
+    try {
+      await createRequest(id)
+      navigate('/requests')
+    } catch (failure) {
+      setActionError(apiMessage(failure, 'Could not send the purchase request.'))
     } finally {
       setBusy(false)
     }
@@ -168,7 +200,8 @@ function ProductDetails({ id, user }) {
                 {product.seller?._id && <SellerRating key={product.seller._id} sellerId={product.seller._id} />}
               </div>
               {isOwner ? <div className="listing-actions"><Link className="listing-button" to={`/products/${id}/edit`}>Edit listing</Link></div> : <div className="listing-actions">
-                <button className="listing-button" disabled={busy} onClick={() => openForm('contact')}>Contact seller / Request purchase</button>
+                <button className="listing-button" disabled={busy} onClick={buyNow}>Buy Now</button>
+                <button className="listing-button listing-secondary" disabled={busy} onClick={() => openForm('contact')}>Contact Seller</button>
                 <button className="listing-button listing-secondary" disabled={busy} onClick={() => runCommerceAction(addToCart, 'Product added to your cart.')}>Add to Cart</button>
                 <button className="listing-button listing-secondary" disabled={busy} onClick={() => runCommerceAction(addToFavorites, 'Product saved to your favorites.')}>Save to Favorites</button>
                 <button className="listing-button listing-danger" disabled={busy} onClick={() => openForm('report')}>Report listing</button>
@@ -180,16 +213,17 @@ function ProductDetails({ id, user }) {
                   <textarea value={message} onChange={event => setMessage(event.target.value)} maxLength={500} rows={4} required disabled={busy}
                     placeholder={mode === 'contact' ? 'Is this still available? When can we meet?' : 'Explain the problem with this listing.'} />
                 </label>
-                {mode === 'contact' && <p className="listing-muted">This starts a purchase request and a private conversation.</p>}
+                {mode === 'contact' && <p className="listing-muted">Ask a question without placing an order. You can request a purchase later from Requests.</p>}
                 <div className="listing-actions">
                   <button type="button" className="listing-button listing-secondary" disabled={busy} onClick={() => setMode('')}>Cancel</button>
-                  <button className="listing-button" disabled={busy}>{busy ? 'Sending...' : mode === 'contact' ? 'Send request' : 'Submit report'}</button>
+                  <button className="listing-button" disabled={busy}>{busy ? 'Sending...' : mode === 'contact' ? 'Send message' : 'Submit report'}</button>
                 </div>
               </form>}
             </div>
           </div>
           <section className="listing-panel listing-description"><h2>Description</h2><p>{product.description}</p></section>
-          <ReviewSection productId={id} />
+          {product.seller?._id && <ReviewSection key={`seller-${product.seller._id}`} sellerId={product.seller._id} />}
+          <ReviewSection key={`item-${id}`} productId={id} />
         </>}
       </main>
     </div>

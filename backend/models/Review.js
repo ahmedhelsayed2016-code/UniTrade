@@ -16,4 +16,16 @@ const reviewSchema = new mongoose.Schema({
 reviewSchema.index({ product: 1, createdAt: -1 });
 reviewSchema.index({ seller: 1, createdAt: -1 });
 
-export default mongoose.model("Review", reviewSchema);
+const Review = mongoose.model("Review", reviewSchema);
+
+export async function sellerRatingSummaries(sellerIds) {
+    const ids = [...new Set(sellerIds.map(String))].map(id => new mongoose.Types.ObjectId(id));
+    if (!ids.length) return new Map();
+    const rows = await Review.aggregate([
+        { $match: { seller: { $in: ids } } },
+        { $group: { _id: "$seller", reviewCount: { $sum: 1 }, averageRating: { $avg: "$rating" } } }
+    ]);
+    return new Map(rows.map(({ _id, reviewCount, averageRating }) => [String(_id), { reviewCount, averageRating }]));
+}
+
+export default Review;

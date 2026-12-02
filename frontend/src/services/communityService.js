@@ -3,11 +3,19 @@ import axios from 'axios'
 const api = axios.create({ baseURL: '/api/community', withCredentials: true })
 
 export async function createRequest(productId, message) {
-  const { data } = await api.post('/requests', { productId, message })
+  const { data } = await api.post('/requests', { productId, message, kind: 'purchase' })
+  return data
+}
+export async function contactSeller(productId, message) {
+  const { data } = await api.post('/requests', { productId, message, kind: 'inquiry' })
   return data
 }
 export async function requestCartItems(productIds, message) {
-  const { data } = await api.post('/requests', { productIds, message })
+  const { data } = await api.post('/requests', { productIds, message, kind: 'purchase' })
+  return data
+}
+export async function contactCartSeller(productIds, message) {
+  const { data } = await api.post('/requests', { productIds, message, kind: 'inquiry' })
   return data
 }
 export async function getRequests(signal) {

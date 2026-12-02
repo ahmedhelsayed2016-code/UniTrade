@@ -1,6 +1,6 @@
 import express from "express";
 import mongoose from "mongoose";
-import Review from "../models/Review.js";
+import Review, { sellerRatingSummaries } from "../models/Review.js";
 import PurchaseRequest, { requestProductIds } from "../models/PurchaseRequest.js";
 import { requireStudent } from "./middleware/requireStudent.js";
 
@@ -33,15 +33,18 @@ router.get("/product/:productId", async (req, res, next) => {
 });
 
 router.get("/seller/:sellerId", async (req, res) => {
-    if (!validId(req.params.sellerId)) {
-        return res.status(400).json({ message: "Invalid seller ID." });
+    const sellerId = req.params.sellerId;
+    if (!validId(sellerId)) return res.status(400).json({ message: "Invalid seller ID." });
+    const ratings = await sellerRatingSummaries([sellerId]);
+    const summary = ratings.get(sellerId.toLowerCase()) ?? { reviewCount: 0, averageRating: null };
+    if (req.query.details === "1") {
+        summary.reviews = await Review.find({ seller: sellerId })
+            .select("rating comment reviewer createdAt")
+            .populate("reviewer", "firstName lastName")
+            .sort({ createdAt: -1 }).limit(30).lean();
     }
-    const [summary] = await Review.aggregate([
-        { $match: { seller: new mongoose.Types.ObjectId(req.params.sellerId) } },
-        { $group: { _id: null, reviewCount: { $sum: 1 }, averageRating: { $avg: "$rating" } } }
-    ]);
     res.set("Cache-Control", "no-store");
-    res.json({ reviewCount: summary?.reviewCount ?? 0, averageRating: summary?.averageRating ?? null });
+    res.json(summary);
 });
 
 // All endpoints below require a valid student session.

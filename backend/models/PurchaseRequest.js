@@ -21,7 +21,7 @@ const purchaseRequestSchema = new mongoose.Schema({
     title: { type: String, required: true },
     price: { type: Number, required: true, min: 0 },
     status: {
-        type: String, enum: ["pending", "accepted", "rejected", "completed", "cancelled"],
+        type: String, enum: ["inquiry", "pending", "accepted", "rejected", "completed", "cancelled"],
         default: "pending", required: true
     },
     messages: { type: [messageSchema], default: [] },
