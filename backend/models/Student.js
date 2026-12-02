@@ -18,6 +18,8 @@ const studentSchema = new mongoose.Schema({
     },
     major: { type: String, required: true, trim: true },
     gender: { type: String, required: true, trim: true },
+    photo: { type: Buffer, select: false },
+    photoType: { type: String },
     role: { type: String, enum: ["student", "moderator"], default: "student", required: true },
 
     // Phase 5: persistent cart and favorites. Old student documents receive empty arrays by default.

@@ -27,17 +27,26 @@ export default function Login({ onLogin }) {
     if (isSubmitting) return
 
     clearFeedback()
-    if (!event.currentTarget.checkValidity() || new TextEncoder().encode(password).length > 72) {
+
+    if (
+      !event.currentTarget.checkValidity() ||
+      new TextEncoder().encode(password).length > 72
+    ) {
       setError(invalidCredentials)
       return
     }
 
     setIsSubmitting(true)
+
     try {
       await onLogin({ email: email.trim(), password })
     } catch (failure) {
       const status = failure?.response?.status ?? failure?.status
-      setError(status === 401 ? invalidCredentials : apiMessage(failure, 'Sign-in is unavailable. Please try again.'))
+      setError(
+        status === 401
+          ? invalidCredentials
+          : apiMessage(failure, 'Sign-in is unavailable. Please try again.')
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -96,7 +105,6 @@ export default function Login({ onLogin }) {
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
-              <Link className="login-forgot" to="/forgot-password" state={{ email }}>Forgot password?</Link>
             </div>
 
             <button className="register-submit" type="submit">
@@ -105,8 +113,14 @@ export default function Login({ onLogin }) {
           </fieldset>
         </form>
 
-        {error && <p id="login-error" className="register-status login-error" role="alert">{error}</p>}
+        {error && (
+          <p id="login-error" className="register-status login-error" role="alert">
+            {error}
+          </p>
+        )}
+
         <p className="register-status" role="status">{message}</p>
+
         <footer className="register-footer">
           Don’t have an account? <Link to="/register">Create Account</Link>
           {' · '}<Link to="/">Home</Link>

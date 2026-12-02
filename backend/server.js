@@ -19,7 +19,7 @@ import { localMailEnabled, outboxPath } from "./config/mail.js";
 const app = express();
 app.use(cookieParser());
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173", credentials: true }));
-app.use("/api/auth", express.json(), authRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/community", express.json({ limit: "16kb" }), communityRoutes);
 app.use("/api/reviews", express.json({ limit: "16kb" }), reviewRoutes);

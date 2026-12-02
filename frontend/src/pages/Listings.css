@@ -2,7 +2,7 @@
   width: min(1100px, calc(100% - 40px));
   margin: 0 auto;
   padding: 40px 0 70px;
-  color: #38251d;
+  color: var(--teal-deep);
 }
 
 .listing-page h1 {
@@ -24,23 +24,23 @@
 }
 
 .listing-nav a {
-  color: #f5f0e7;
+  color: var(--canvas);
   text-decoration: none;
 }
 
 .listing-muted {
-  color: #786658;
+  color: var(--slate-text);
   margin-bottom: 20px;
   line-height: 1.6;
 }
 
 .listing-panel {
-  background: #fffaf3;
-  border: 1px solid #ded0bf;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: clamp(18px, 3vw, 32px);
   margin-top: 24px;
-  box-shadow: 0 8px 25px #38251d0c;
+  box-shadow: 0 8px 25px rgb(18 59 74 / 5%);
 }
 
 .listing-fields {
@@ -61,11 +61,11 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  background: #e9dfd1;
-  border: 2px dashed #b89a76;
+  background: var(--mint);
+  border: 2px dashed var(--field-border);
   border-radius: 12px;
   overflow: hidden;
-  color: #80563a;
+  color: var(--action);
   cursor: pointer;
   font-weight: 600;
 }
@@ -86,7 +86,7 @@
 }
 
 .listing-image-preview:focus-within {
-  outline: 3px solid #b89a63;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -113,10 +113,10 @@
   width: 100%;
   min-width: 0;
   padding: 12px;
-  border: 1px solid #c6b39d;
+  border: 1px solid var(--field-border);
   border-radius: 8px;
-  background: #fdf9f3;
-  color: #38251d;
+  background: var(--surface);
+  color: var(--teal-deep);
   font: inherit;
   box-sizing: border-box;
   font-weight: 400;
@@ -125,7 +125,7 @@
 .listing-inputs input:focus,
 .listing-inputs select:focus,
 .listing-description-field textarea:focus {
-  outline: 2px solid #b89a63;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -150,10 +150,10 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  border: 1px solid #80563a;
+  border: 1px solid var(--action);
   border-radius: 8px;
-  background: #38251d;
-  color: #fffaf3;
+  background: var(--teal-deep);
+  color: var(--surface);
   padding: 12px 20px;
   min-height: 44px;
   font: inherit;
@@ -163,23 +163,23 @@
 }
 
 .listing-button:hover:not(:disabled) {
-  background: #80563a;
+  background: var(--action);
   color: white;
 }
 
 .listing-secondary {
   background: transparent;
-  color: #80563a;
+  color: var(--action);
 }
 
 .listing-danger {
   background: transparent;
-  color: #9c3737;
-  border-color: #bc7474;
+  color: var(--error-ink);
+  border-color: var(--error-border);
 }
 
 .listing-danger:hover:not(:disabled) {
-  background: #9c3737;
+  background: var(--error-ink);
   color: white;
 }
 
@@ -189,8 +189,8 @@
 }
 
 .listing-error {
-  color: #9c3737;
-  background: #fbe7e3;
+  color: var(--error-ink);
+  background: var(--error-bg);
   padding: 12px;
   border-radius: 8px;
   margin: 16px 0;
@@ -215,8 +215,8 @@
   grid-template-columns: 120px minmax(0, 1fr) auto;
   align-items: center;
   gap: 20px;
-  background: #fffaf3;
-  border: 1px solid #ded0bf;
+  background: var(--surface);
+  border: 1px solid var(--line);
   padding: 16px;
   border-radius: 12px;
 }
@@ -226,7 +226,7 @@
   height: 110px;
   display: grid;
   place-items: center;
-  background: #e9dfd1;
+  background: var(--mint);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -258,23 +258,23 @@
   text-transform: capitalize;
   font-size: 13px;
   margin: 10px 0;
-  background: #e9dfd1;
-  color: #80563a;
+  background: var(--mint);
+  color: var(--action);
 }
 
 .status-available {
-  background: #dce9dc;
-  color: #345b34;
+  background: var(--mint);
+  color: var(--teal-dark);
 }
 
 .status-pending {
-  background: #f5e6c8;
-  color: #896121;
+  background: var(--coral-pale);
+  color: var(--coral-ink);
 }
 
 .status-sold {
-  background: #e4e4e4;
-  color: #555;
+  background: var(--line);
+  color: var(--slate);
 }
 
 .listing-empty {
@@ -288,7 +288,7 @@
 
 .listing-back {
   display: inline-block;
-  color: #80563a;
+  color: var(--action);
   text-decoration: none;
 }
 
@@ -302,7 +302,7 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  background: #e9dfd1;
+  background: var(--mint);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -320,12 +320,12 @@
 .listing-detail-price {
   display: block;
   font-size: 32px;
-  color: #80563a;
+  color: var(--action);
   margin: 20px 0;
 }
 
 .listing-seller {
-  border-top: 1px solid #ded0bf;
+  border-top: 1px solid var(--line);
   padding-top: 18px;
   margin-top: 22px;
 }
@@ -350,11 +350,11 @@
 }
 
 .listing-card-link:hover h3 {
-  color: #80563a;
+  color: var(--action);
 }
 
 .listing-card-link:focus-visible {
-  outline: 3px solid #b89a63;
+  outline: 3px solid var(--accent);
   border-radius: 12px;
 }
 

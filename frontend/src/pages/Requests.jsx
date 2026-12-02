@@ -12,7 +12,7 @@ function name(student) {
 function RequestCard({ request, user, busy, reviewed, onAction, onMessage, onReview }) {
   const [message, setMessage] = useState('')
   const [reviewOpen, setReviewOpen] = useState(false)
-  const [rating, setRating] = useState('5')
+  const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const isSeller = String(request.seller?._id) === String(user.id)
   const isBuyer = String(request.buyer?._id) === String(user.id)
@@ -25,7 +25,7 @@ function RequestCard({ request, user, busy, reviewed, onAction, onMessage, onRev
 
   async function submitReview(event) {
     event.preventDefault()
-    if (await onReview(request._id, Number(rating), comment.trim())) {
+    if (await onReview(request._id, rating, comment.trim())) {
       setReviewOpen(false)
       setComment('')
     }
@@ -41,7 +41,11 @@ function RequestCard({ request, user, busy, reviewed, onAction, onMessage, onRev
         </div>
         <span className={`listing-status status-${request.status}`}>{request.status}</span>
       </div>
-      {request.product?.status === 'available' && <Link className="listing-back" to={`/products/${request.product._id}`}>View product →</Link>}
+      {request.items?.length ? <ul className="request-items">
+        {request.items.map(item => <li key={item.product}>
+          <span>{item.title}</span><span>EGP {Number(item.price).toLocaleString('en-EG')}</span>
+        </li>)}
+      </ul> : request.product?.status === 'available' && <Link className="listing-back" to={`/products/${request.product._id}`}>View product →</Link>}
       <div className="community-messages" aria-label="Private messages">
         {(request.messages ?? []).map(item => {
           const mine = String(item.sender) === String(user.id)
@@ -67,15 +71,18 @@ function RequestCard({ request, user, busy, reviewed, onAction, onMessage, onRev
         </>}
         {request.status === 'completed' && isBuyer && !reviewed && <button className="listing-button" disabled={busy} onClick={() => setReviewOpen(open => !open)}>Leave a review</button>}
       </div>
-      {request.status === 'accepted' && isSeller && <p className="listing-muted">The item is reserved. Ask the buyer to confirm after the handover.</p>}
+      {request.status === 'accepted' && isSeller && <p className="listing-muted">Ask the buyer to confirm the exchange after the handover.</p>}
       {request.status === 'completed' && isBuyer && reviewed && <p className="community-success">You have reviewed this completed exchange.</p>}
       {request.status === 'completed' && isSeller && <p className="listing-muted">The buyer can leave a review for this completed exchange.</p>}
       {reviewOpen && request.status === 'completed' && isBuyer && <form className="community-form review-form" onSubmit={submitReview}>
-        <label>Rating
-          <select value={rating} onChange={event => setRating(event.target.value)} disabled={busy}>
-            <option value="5">5 - Excellent</option><option value="4">4 - Very good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option>
-          </select>
-        </label>
+        <fieldset className="rating-picker" disabled={busy}>
+          <legend>Rating</legend>
+          {[1, 2, 3, 4, 5].map(value => <label key={value}>
+            <input type="radio" name="rating" value={value} checked={rating === value}
+              aria-label={`${value} ${value === 1 ? 'star' : 'stars'}`} onChange={() => setRating(value)} />
+            <span aria-hidden="true">{value <= rating ? '★' : '☆'}</span>
+          </label>)}
+        </fieldset>
         <label>Comment (optional)
           <textarea rows={3} maxLength={500} value={comment} onChange={event => setComment(event.target.value)} placeholder="Share your experience with this seller and product." disabled={busy} />
         </label>
@@ -164,7 +171,7 @@ export default function Requests({ user }) {
       <header className="market-header"><nav className="market-width listing-nav">
         <Brand className="market-brand" /><Link to="/marketplace">Marketplace</Link><Link to="/my-listings">My Listings</Link><Link to="/cart">My Cart</Link>
       </nav></header>
-      <main className="listing-page">
+      <main className="listing-page requests-page">
         <div className="listing-heading"><div><h1>Purchase Requests</h1><p className="listing-muted">Manage your purchases, sales, conversations and completed exchanges.</p></div>
           <button className="listing-button listing-secondary" disabled={busy || loading} onClick={() => run(async () => {})}>Refresh</button></div>
         <div className="community-tabs" aria-label="Filter requests">

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import api from '../services/api.js'
-import { apiMessage, passwordError, passwordHint } from '../services/authForm.js'
+import { apiMessage, passwordError } from '../services/authForm.js'
 import './Register.css'
 import './Login.css'
 
@@ -105,8 +105,7 @@ export default function AccountEmail({ onReset }) {
                 <div className="register-field">
                   <label htmlFor="account-password">Choose a strong password</label>
                   <input id="account-password" name="password" type="password" required
-                    autoComplete="new-password" aria-describedby="reset-password-hint" />
-                  <small id="reset-password-hint">{passwordHint}</small>
+                    autoComplete="new-password" />
                 </div>
                 <div className="register-field">
                   <label htmlFor="account-confirm-password">Confirm new password</label>

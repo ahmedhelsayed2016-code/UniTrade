@@ -3,10 +3,8 @@ export function apiMessage(error, fallback) {
   return typeof message === 'string' && message ? message : fallback
 }
 
-export const passwordHint = '15–72 characters'
-
 export function passwordError(password) {
-  if ([...password].length < 15) return 'Use at least 15 characters.'
+  if ([...password].length < 8) return 'Use at least 8 characters.'
   if (new TextEncoder().encode(password).length > 72) return 'That password is too long. Try a shorter passphrase.'
   return ''
 }

@@ -9,7 +9,7 @@ const productSchema = new mongoose.Schema({
         enum: ["textbooks", "electronics", "university-supplies", "accessories", "others"]
     },
     condition: { type: String, required: true, enum: ["new", "like-new", "used"] },
-    imageUrl: { type: String, trim: true },
+    imageUrl: { type: String, trim: true, required: true },
     image: { type: Buffer, select: false },
     seller: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: true },
     status: {

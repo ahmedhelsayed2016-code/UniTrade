@@ -1,6 +1,6 @@
 .market-page {
   min-height: 100svh;
-  background: radial-gradient(ellipse at 80% 8%, var(--sand), transparent 38rem), var(--ivory);
+  background: var(--canvas);
 }
 
 .market-width {
@@ -9,9 +9,9 @@
 }
 
 .market-header {
-  background: var(--espresso);
-  color: var(--ivory);
-  border-bottom: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  background: var(--teal-dark);
+  color: var(--canvas);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .market-nav {
@@ -58,19 +58,19 @@
   transition: background-color var(--ease), border-color var(--ease), color var(--ease);
 }
 
-.market-nav button:disabled { color: var(--gold); }
+.market-nav button:disabled { color: var(--accent); }
 .market-links a { display: inline-flex; align-items: center; }
 .market-account a {
-  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   padding-inline: 14px;
 }
 
 .market-nav :is(button:not(:disabled), a:not(.market-brand)):hover {
-  background-color: var(--walnut);
-  color: var(--sand);
+  background-color: var(--teal-deep);
+  color: var(--mint);
 }
 
-.market-header :focus-visible, .market-hero :focus-visible { outline-color: var(--gold); }
+.market-header :focus-visible, .market-hero :focus-visible { outline-color: var(--accent); }
 .market-main { padding-block: clamp(22px, 4vw, 48px) clamp(48px, 7vw, 88px); }
 
 .market-hero {
@@ -78,8 +78,8 @@
   grid-template-columns: 1.05fr 1fr;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--brown) 65%, var(--walnut)), transparent 62%), var(--walnut);
-  color: var(--ivory);
+  background: var(--mint);
+  color: var(--canvas);
   box-shadow: var(--shadow-lg);
 }
 
@@ -100,14 +100,14 @@
   text-wrap: balance;
 }
 
-.market-welcome h1 span { color: var(--sand); }
-.market-welcome p { max-width: 42ch; margin: 0; color: var(--sand); }
-.market-welcome .market-greeting { margin-bottom: 13px; color: var(--sand); font-weight: 650; overflow-wrap: anywhere; }
+.market-welcome h1 span { color: var(--mint); }
+.market-welcome p { max-width: 42ch; margin: 0; color: var(--mint); }
+.market-welcome .market-greeting { margin-bottom: 13px; color: var(--mint); font-weight: 650; overflow-wrap: anywhere; }
 
 .market-hero-media {
   position: relative;
   min-height: 305px;
-  background: var(--sand);
+  background: var(--mint);
 }
 
 .market-hero-image {
@@ -130,17 +130,17 @@
 }
 
 .market-hero-actions .market-primary {
-  border: 1px solid var(--sand);
-  background: var(--ivory);
-  color: var(--espresso);
+  border: 1px solid var(--mint);
+  background: var(--canvas);
+  color: var(--teal-dark);
   transition: background-color var(--ease), border-color var(--ease);
 }
 
-.market-hero-actions .market-primary:hover { border-color: var(--gold); background: var(--sand); }
+.market-hero-actions .market-primary:hover { border-color: var(--accent); background: var(--mint); }
 .market-sell {
-  border: 1px solid color-mix(in srgb, var(--gold) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 75%, transparent);
   background: transparent;
-  color: var(--sand);
+  color: var(--mint);
 }
 
 .market-search {
@@ -161,7 +161,7 @@
   align-items: center;
   gap: 10px;
   padding-inline: clamp(6px, 2vw, 16px);
-  color: var(--walnut);
+  color: var(--teal-deep);
   font-weight: 700;
 }
 
@@ -172,9 +172,9 @@
   height: 13px;
   flex: 0 0 13px;
   margin-inline-end: 4px;
-  border: 2px solid var(--brown);
+  border: 2px solid var(--action);
   border-radius: 50%;
-  box-shadow: 5px 5px 0 -4px var(--brown), 7px 7px 0 -5px var(--brown);
+  box-shadow: 5px 5px 0 -4px var(--action), 7px 7px 0 -5px var(--action);
 }
 
 .market-search input, .market-search button {
@@ -183,14 +183,14 @@
   padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--ivory);
-  color: var(--muted);
+  background: var(--canvas);
+  color: var(--slate);
   font: inherit;
   opacity: 1;
 }
 
-.market-search input::placeholder { color: var(--muted); }
-.market-search button { padding-inline: 20px; background: var(--sand); color: var(--walnut); font-weight: 700; }
+.market-search input::placeholder { color: var(--slate); }
+.market-search button { padding-inline: 20px; background: var(--mint); color: var(--teal-deep); font-weight: 700; }
 
 .market-section { margin-top: clamp(31px, 4vw, 56px); scroll-margin-top: 20px; }
 .market-section h2 {
@@ -198,7 +198,7 @@
   align-items: center;
   gap: 18px;
   margin: 0;
-  color: var(--walnut);
+  color: var(--teal-deep);
   font-family: var(--font-display);
   font-size: clamp(1.7rem, 3vw, 2.55rem);
   font-weight: 650;
@@ -238,14 +238,14 @@
 }
 
 .market-categories li {
-  --category-color: var(--gold);
+  --category-color: var(--accent);
   position: relative;
   display: flex;
   align-items: flex-start;
   gap: clamp(9px, 1.25vw, 16px);
   padding: clamp(19px, 2.4vw, 28px);
   padding-inline-start: clamp(25px, 3vw, 38px);
-  background: linear-gradient(115deg, color-mix(in srgb, var(--category-color) 15%, var(--surface)), var(--surface) 80%);
+  background: var(--surface);
 }
 
 .market-category-icon {
@@ -255,7 +255,7 @@
   padding: 8px;
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--category-color) 24%, var(--surface));
-  color: color-mix(in srgb, var(--category-color) 46%, var(--espresso));
+  color: color-mix(in srgb, var(--category-color) 46%, var(--teal-dark));
 }
 
 .market-categories li > div { min-width: 0; overflow-wrap: anywhere; }
@@ -263,8 +263,8 @@
 .market-categories li:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 #market-listings > h2 { margin-bottom: 16px; }
 
-.market-categories li:nth-child(2) { --category-color: var(--olive); }
-.market-categories li:nth-child(3) { --category-color: var(--burgundy); }
+.market-categories li:nth-child(2) { --category-color: var(--teal-medium); }
+.market-categories li:nth-child(3) { --category-color: var(--price); }
 .market-categories li::before {
   content: '';
   position: absolute;
@@ -274,22 +274,22 @@
   background: var(--category-color);
 }
 
-.market-grid h3 { margin: 0 0 6px; color: var(--walnut); font-size: 1.08rem; line-height: 1.3; }
-.market-grid p { margin: 0; color: var(--muted); font-size: .9rem; }
-.market-listings img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--sand); }
+.market-grid h3 { margin: 0 0 6px; color: var(--teal-deep); font-size: 1.08rem; line-height: 1.3; }
+.market-grid p { margin: 0; color: var(--slate); font-size: .9rem; }
+.market-listings img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--mint); }
 .market-item { padding: clamp(14px, 2vw, 22px); }
 .market-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; }
 .market-item-meta .market-condition {
   padding: 3px 8px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--olive) 15%, var(--surface));
-  color: var(--espresso);
+  background: color-mix(in srgb, var(--teal-medium) 15%, var(--surface));
+  color: var(--teal-dark);
   font-size: .75rem;
   font-weight: 650;
 }
 
 .market-item h3 { font: 600 clamp(1.15rem, 2vw, 1.4rem)/1.25 var(--font-display); }
-.market-item strong { display: inline-block; margin-top: 7px; color: var(--burgundy); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.market-item strong { display: inline-block; margin-top: 7px; color: var(--price); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 .market-listings img { transition: transform var(--ease); }
 @media (hover: hover) { .market-listings li:hover img { transform: scale(1.025); } }
 
@@ -302,14 +302,14 @@
   gap: 10px 20px;
   padding-block: 16px;
 }
-.market-footer-brand { --brand-size: 38px; color: var(--walnut); }
+.market-footer-brand { --brand-size: 38px; color: var(--teal-deep); }
 .market-footer nav { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .market-footer button {
   min-height: 44px;
   padding-inline: 8px;
   border: 0;
   background: transparent;
-  color: var(--brown);
+  color: var(--action);
 }
 .market-footer button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -321,7 +321,7 @@
     place-items: center;
     width: 46px;
     padding: 0;
-    border-color: var(--gold);
+    border-color: var(--accent);
   }
   .market-menu-toggle span {
     width: 20px;
@@ -344,7 +344,7 @@
     grid-column: 1 / -1;
     gap: 7px;
     padding-block: 8px;
-    border-block-start: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+    border-block-start: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   }
   .market-links, .market-account {
     display: grid;

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
+import SellerRating from '../components/SellerRating.jsx'
 import PhotoUpload from '../components/PhotoUpload.jsx'
 import { apiMessage, photoError, universities } from '../services/authForm.js'
 import './Register.css'
@@ -108,6 +109,7 @@ export default function Profile({ user, onLogout, onSave }) {
           <div className="profile-identity">
             <h1>{fullName || 'My Profile'}</h1>
             {user?.username && <p>@{user.username}</p>}
+            {user?.id && <SellerRating key={user.id} sellerId={user.id} />}
             {!user && <p>Sign in to see your profile details.</p>}
           </div>
           {user

@@ -20,8 +20,8 @@
   margin-block-end: 14px;
 }
 
-.profile-brand { --brand-size: 44px; color: var(--walnut); }
-.profile-brand:hover { color: var(--brown); }
+.profile-brand { --brand-size: 44px; color: var(--teal-deep); }
+.profile-brand:hover { color: var(--action); }
 
 .profile-header {
   display: grid;
@@ -30,9 +30,9 @@
   gap: 12px clamp(12px, 3vw, 24px);
   margin: calc(-1 * var(--account-top)) calc(-1 * var(--account-gutter)) 0;
   padding: clamp(24px, 5vw, 46px) var(--account-gutter);
-  border-block-end: 2px solid var(--gold);
+  border-block-end: 2px solid var(--accent);
   background: var(--account-banner);
-  color: var(--ivory);
+  color: var(--canvas);
 }
 
 .profile-header h1 {
@@ -44,7 +44,7 @@
 }
 
 .profile-header p {
-  color: var(--sand);
+  color: var(--mint);
 }
 
 .profile-identity,
@@ -59,11 +59,11 @@
   width: clamp(60px, 12vw, 96px);
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--accent);
   border-radius: 50%;
-  box-shadow: 0 0 0 4px rgb(184 154 99 / 20%), 0 8px 20px rgb(36 25 20 / 25%);
-  background: var(--walnut);
-  color: var(--sand);
+  box-shadow: 0 0 0 4px rgb(71 169 157 / 20%), 0 8px 20px rgb(18 59 74 / 25%);
+  background: var(--teal-deep);
+  color: var(--mint);
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 4vw, 2rem);
 }
@@ -74,7 +74,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: var(--walnut);
+  background: var(--teal-deep);
 }
 
 .profile-avatar img[hidden] {
@@ -90,7 +90,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  color: var(--walnut);
+  color: var(--teal-deep);
   font-size: .88rem;
   font-weight: 650;
   text-decoration: none;
@@ -98,11 +98,11 @@
 }
 
 .profile-home:hover {
-  background: var(--sand);
+  background: var(--mint);
 }
 
 .profile-header :focus-visible {
-  outline-color: var(--gold);
+  outline-color: var(--accent);
 }
 
 .profile-menu,
@@ -124,7 +124,7 @@
   border: 1px solid var(--field-border);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--walnut);
+  color: var(--teal-deep);
   font-size: .9rem;
   font-weight: 650;
   text-decoration: none;
@@ -132,28 +132,28 @@
 }
 
 .profile-secondary:enabled:hover {
-  border-color: var(--brown);
-  background: var(--sand);
+  border-color: var(--action);
+  background: var(--mint);
 }
 
 .profile-header .profile-secondary {
-  border-color: var(--gold);
-  background: var(--ivory);
+  border-color: var(--accent);
+  background: var(--canvas);
 }
 
 .profile-header .profile-secondary:enabled:hover {
-  border-color: var(--sand);
-  background: var(--sand);
+  border-color: var(--mint);
+  background: var(--mint);
 }
 
 .profile-login {
-  border-color: rgb(228 214 195 / 58%);
-  color: var(--ivory);
+  border-color: rgb(220 239 235 / 58%);
+  color: var(--canvas);
 }
 
 .profile-login:hover {
-  border-color: var(--gold);
-  background: rgb(184 154 99 / 15%);
+  border-color: var(--accent);
+  background: rgb(71 169 157 / 15%);
 }
 
 .profile-section {
@@ -178,13 +178,13 @@
   box-shadow: var(--shadow-sm);
 }
 
-.profile-education { background: color-mix(in srgb, var(--olive) 8%, var(--surface)); }
-.profile-education h2 { border-inline-start-color: var(--brown); }
+.profile-education { background: color-mix(in srgb, var(--teal-medium) 8%, var(--surface)); }
+.profile-education h2 { border-inline-start-color: var(--action); }
 
 .profile-section h2 {
   padding-inline-start: 10px;
-  border-inline-start: 3px solid var(--olive);
-  color: var(--walnut);
+  border-inline-start: 3px solid var(--teal-medium);
+  color: var(--teal-deep);
   font-size: clamp(1.3rem, 3vw, 1.62rem);
   font-weight: 400;
   line-height: 1.25;
@@ -206,13 +206,13 @@
 }
 
 .profile-section dt {
-  color: var(--muted);
+  color: var(--slate-text);
   font-size: .85rem;
 }
 
 .profile-section dd {
   margin: 2px 0 0;
-  color: var(--ink);
+  color: var(--charcoal);
   font-weight: 650;
 }
 
@@ -221,7 +221,7 @@
   padding: clamp(13px, 3vw, 22px);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--ivory);
+  background: var(--canvas);
 }
 
 .profile-actions .register-submit {
@@ -231,10 +231,10 @@
 .profile-notice {
   margin-block-start: 16px;
   padding: 10px 13px;
-  border-inline-start: 3px solid var(--olive);
+  border-inline-start: 3px solid var(--teal-medium);
   border-radius: 6px;
-  background: color-mix(in srgb, var(--olive) 12%, var(--surface));
-  color: var(--ink);
+  background: color-mix(in srgb, var(--teal-medium) 12%, var(--surface));
+  color: var(--charcoal);
   font-weight: 600;
 }
 

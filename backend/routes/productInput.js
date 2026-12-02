@@ -39,6 +39,7 @@ export function productFields(body = {}) {
 }
 
 export async function readProductImage(value) {
+    if (!value) throw new ProductInputError("A product photo is required.");
     const maxEncodedLength = Math.ceil(maxImageBytes / 3) * 4 + 32;
     if (typeof value !== "string" || value.length > maxEncodedLength) {
         throw new ProductInputError("Choose an image of 512 KB or less.");

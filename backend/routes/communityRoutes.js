@@ -1,7 +1,8 @@
 import express from "express";
 import mongoose from "mongoose";
 import Product from "../models/Product.js";
-import PurchaseRequest from "../models/PurchaseRequest.js";
+import PurchaseRequest, { includesProducts, requestProductIds } from "../models/PurchaseRequest.js";
+import Student from "../models/Student.js";
 import Report from "../models/Report.js";
 import { requireStudent, requireModerator } from "./middleware/requireStudent.js";
 
@@ -28,20 +29,36 @@ router.use((req, res, next) => { res.set("Cache-Control", "no-store"); next(); }
 
 // A contact message opens a purchase request. Seller and buyer can reply privately.
 router.post("/requests", async (req, res) => {
-    const productId = validId(req.body?.productId);
+    const fromCart = req.body?.productIds !== undefined;
+    const input = fromCart ? req.body.productIds : [req.body?.productId];
+    if (!Array.isArray(input) || !input.length) throw new RequestError(400, "Choose at least one cart item.");
+    const ids = input.map(value => validId(value).toLowerCase());
+    if (new Set(ids).size !== ids.length) throw new RequestError(400, "Each product can appear only once.");
     const text = textInput(req.body?.message, "message");
     const buyer = req.student._id;
     const request = await mongoose.connection.transaction(async session => {
         // Write the product inside the transaction so reservation/edit/remove operations serialize with creation.
-        const product = await Product.findOneAndUpdate({ _id: productId, status: "available" },
-            { $inc: { __v: 1 } }, { session, returnDocument: "after", timestamps: false });
-        if (!product) throw new RequestError(409, "This listing is no longer available.");
-        if (sameId(product.seller, buyer)) throw new RequestError(403, "You cannot buy your own listing.");
-        if (await PurchaseRequest.exists({ product: productId, buyer, status: { $in: activeStatuses } }).session(session)) {
-            throw new RequestError(409, "You already have an active request for this listing.");
+        const locked = await Product.updateMany({ _id: { $in: ids }, status: "available" },
+            { $inc: { __v: 1 } }, { session, timestamps: false });
+        if (locked.matchedCount !== ids.length) throw new RequestError(409, "A requested listing is no longer available.");
+        const products = await Product.find({ _id: { $in: ids } }).select("seller title price").sort({ _id: 1 }).session(session);
+        const seller = products[0].seller;
+        if (sameId(seller, buyer)) throw new RequestError(403, "You cannot buy your own listing.");
+        if (products.some(product => !sameId(product.seller, seller))) throw new RequestError(400, "Choose items from one seller per request.");
+        if (await PurchaseRequest.exists({ ...includesProducts(ids), buyer, status: { $in: activeStatuses } }).session(session)) {
+            throw new RequestError(409, "You already have an active request for one of these items. Check Requests.");
         }
+        if (fromCart) {
+            const cart = await Student.updateOne({ _id: buyer, cart: { $all: ids } },
+                { $pull: { cart: { $in: ids } } }, { session });
+            if (!cart.matchedCount) throw new RequestError(409, "Your cart changed. Refresh it and try again.");
+        }
+        const grouped = products.length > 1;
         const [created] = await PurchaseRequest.create([{
-            product: product._id, buyer, seller: product.seller, title: product.title, price: product.price,
+            product: products[0]._id, buyer, seller,
+            title: grouped ? `${products.length} items` : products[0].title,
+            price: products.reduce((sum, product) => sum + product.price, 0),
+            items: grouped ? products.map(({ _id, title, price }) => ({ product: _id, title, price })) : undefined,
             messages: [{ sender: buyer, text }]
         }], { session });
         return created;
@@ -81,13 +98,17 @@ router.patch("/requests/:id", async (req, res) => {
         if (!exchange) throw new RequestError(404, "Request not found.");
         const isSeller = sameId(exchange.seller, student);
         const isBuyer = sameId(exchange.buyer, student);
+        const ids = requestProductIds(exchange);
+        async function changeStatus(from, to) {
+            const result = await Product.updateMany({ _id: { $in: ids }, seller: exchange.seller, status: from },
+                { $set: { status: to } }, { session });
+            if (result.matchedCount !== ids.length) throw new RequestError(409, "One or more items are no longer eligible for this action.");
+        }
         if (action === "accept") {
             if (!isSeller || exchange.status !== "pending") throw new RequestError(403, "Only the seller can accept a pending request.");
-            const product = await Product.findOneAndUpdate({ _id: exchange.product, seller: student, status: "available" },
-                { $set: { status: "reserved" } }, { session, returnDocument: "after" });
-            if (!product) throw new RequestError(409, "This listing is no longer available.");
+            await changeStatus("available", "reserved");
             exchange.status = "accepted";
-            await PurchaseRequest.updateMany({ product: exchange.product, _id: { $ne: exchange._id }, status: "pending" },
+            await PurchaseRequest.updateMany({ ...includesProducts(ids), _id: { $ne: exchange._id }, status: "pending" },
                 { $set: { status: "rejected" } }, { session });
         } else if (action === "reject") {
             if (!isSeller || exchange.status !== "pending") throw new RequestError(403, "Only the seller can reject a pending request.");
@@ -96,16 +117,12 @@ router.patch("/requests/:id", async (req, res) => {
             if (exchange.status === "pending" && isBuyer) {
                 exchange.status = "cancelled";
             } else if (exchange.status === "accepted") {
-                const result = await Product.updateOne({ _id: exchange.product, seller: exchange.seller, status: "reserved" },
-                    { $set: { status: "available" } }, { session });
-                if (!result.matchedCount) throw new RequestError(409, "The reservation no longer exists.");
+                await changeStatus("reserved", "available");
                 exchange.status = "cancelled";
             } else throw new RequestError(403, "This request cannot be cancelled.");
         } else {
             if (!isBuyer || exchange.status !== "accepted") throw new RequestError(403, "Only the buyer can confirm an accepted exchange.");
-            const result = await Product.updateOne({ _id: exchange.product, seller: exchange.seller, status: "reserved" },
-                { $set: { status: "sold" } }, { session });
-            if (!result.matchedCount) throw new RequestError(409, "The reservation no longer exists.");
+            await changeStatus("reserved", "sold");
             exchange.status = "completed";
             exchange.completedAt = new Date();
         }
@@ -184,8 +201,17 @@ router.patch("/moderation/products/:id", requireModerator, async (req, res) => {
         const listing = await Product.findOneAndUpdate(filter,
             { $set: { status } }, { session, returnDocument: "after", runValidators: true });
         if (!listing) throw new RequestError(409, "This listing changed or is no longer eligible. Refresh and review again.");
+        if (action === "approve" && !listing.imageUrl) throw new RequestError(409, "The seller must add a product photo before approval.");
         if (action !== "approve") {
-            await PurchaseRequest.updateMany({ product: id, status: { $in: activeStatuses } },
+            const affected = includesProducts([id]);
+            if (action === "remove") {
+                const reserved = await PurchaseRequest.findOne({ ...affected, status: "accepted" }).session(session);
+                if (reserved?.items?.length) {
+                    await Product.updateMany({ _id: { $in: requestProductIds(reserved) }, status: "reserved", seller: reserved.seller },
+                        { $set: { status: "available" } }, { session });
+                }
+            }
+            await PurchaseRequest.updateMany({ ...affected, status: { $in: activeStatuses } },
                 { $set: { status: "cancelled" } }, { session });
             await Report.updateMany({ product: id, status: "open" },
                 { $set: { status: "resolved", resolution: status } }, { session });

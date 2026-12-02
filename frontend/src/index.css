@@ -1,31 +1,41 @@
 :root {
-  --walnut: #38251d;
-  --espresso: #241914;
-  --brown: #80563a;
-  --gold: #b89a63;
-  --ivory: #f5f0e7;
-  --sand: #e4d6c3;
-  --olive: #737c65;
-  --burgundy: #783c45;
-  --surface: #fffdf8;
-  --ink: #30221b;
-  --muted: #665548;
-  --line: #e5d8c9;
-  --field-border: #ad9783;
-  --focus: #855830;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --shadow-sm: 0 2px 4px rgb(56 37 29 / 5%), 0 8px 18px rgb(56 37 29 / 6%);
-  --shadow-lg: 0 4px 12px rgb(56 37 29 / 6%), 0 22px 55px rgb(56 37 29 / 12%);
+  --teal-deep: #123b4a;
+  --teal-dark: #0d5054;
+  --teal: #168c83;
+  --teal-medium: #47a99d;
+  --mint: #dcefeb;
+  --mint-pale: #edf7f4;
+  --canvas: #f4f8f8;
+  --surface: #ffffff;
+  --charcoal: #172b34;
+  --slate: #647780;
+  --slate-text: #536973;
+  --line: #d9e3e6;
+  --coral: #e58a68;
+
+  --action: #11736c;
+  --price: var(--teal-dark);
+  --accent: var(--teal-medium);
+  --field-border: #839a9e;
+  --focus: var(--action);
+  --coral-pale: #fcede6;
+  --coral-ink: #803d2c;
+  --error-bg: #fff0ed;
+  --error-ink: #982e38;
+  --error-border: #c58187;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 2px 8px rgb(18 59 74 / 5%);
+  --shadow-lg: 0 8px 24px rgb(18 59 74 / 8%);
   --font-body: 'Segoe UI', system-ui, sans-serif;
-  --font-display: Georgia, 'Times New Roman', serif;
-  --ease: 180ms ease;
+  --font-display: var(--font-body);
+  --ease: 150ms ease;
 
   color-scheme: light;
   font: 400 1rem/1.55 var(--font-body);
-  color: var(--ink);
-  background: var(--ivory);
+  color: var(--charcoal);
+  background: var(--canvas);
   font-synthesis: none;
 }
 
@@ -37,7 +47,7 @@ h1, h2, h3, p { margin: 0; }
 h1, h2 { font-family: var(--font-display); }
 button, input, select, textarea { font: inherit; }
 button:enabled { cursor: pointer; }
-a { color: var(--brown); }
+a { color: var(--action); }
 img { display: block; max-width: 100%; }
 
 .site-brand {
@@ -64,7 +74,7 @@ img { display: block; max-width: 100%; }
   outline-offset: 3px;
 }
 
-::selection { color: var(--espresso); background: var(--sand); }
+::selection { color: var(--teal-dark); background: var(--mint); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }

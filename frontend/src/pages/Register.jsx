@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import PhotoUpload from '../components/PhotoUpload.jsx'
-import { apiMessage, passwordError, passwordHint, photoError, universities } from '../services/authForm.js'
+import { apiMessage, passwordError, photoError, readPhoto, universities } from '../services/authForm.js'
 import './Register.css'
 
 const initialForm = {
@@ -64,7 +64,9 @@ export default function Register({ onRegister }) {
     setIsSubmitting(true)
     setMessage('')
     try {
-      await onRegister({ ...form, confirmPassword })
+      const file = event.currentTarget.elements.photo.files[0]
+      const photo = file ? await readPhoto(file) : undefined
+      await onRegister({ ...form, confirmPassword, photo })
     } catch (error) {
       setMessage(apiMessage(error, 'We couldn’t create your account. Please try again.'))
     } finally {
@@ -132,14 +134,13 @@ export default function Register({ onRegister }) {
                 <div className="register-password">
                   <input {...inputProps('password')} type={showPassword ? 'text' : 'password'}
                     aria-invalid={passwordsMismatch}
-                    aria-describedby={passwordsMismatch ? 'password-error password-hint' : 'password-hint'}
+                    aria-describedby={passwordsMismatch ? 'password-error' : undefined}
                     autoComplete="new-password" placeholder="Enter your password" />
                   <button type="button" aria-controls="password" aria-pressed={showPassword}
                     aria-label="Show password" onClick={() => setShowPassword(!showPassword)}>
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
                 </div>
-                <small id="password-hint">{passwordHint}</small>
               </Field>
               <Field name="confirmPassword" label="Confirm Password">
                 <input

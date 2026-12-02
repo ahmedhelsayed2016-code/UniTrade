@@ -6,7 +6,7 @@
 
 .marketplace-title {
   margin-bottom: clamp(20px, 3vw, 36px);
-  color: var(--walnut);
+  color: var(--teal-deep);
   font: 600 clamp(2.3rem, 4.6vw, 3.8rem)/1.06 var(--font-display);
   letter-spacing: -.035em;
 }
@@ -52,7 +52,7 @@
 .marketplace-toolbar label,
 .marketplace-filter-fields > label,
 .marketplace-filter-fields legend {
-  color: var(--walnut);
+  color: var(--teal-deep);
   font-weight: 650;
 }
 
@@ -64,7 +64,7 @@
   border: 1px solid var(--field-border);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  color: var(--ink);
+  color: var(--charcoal);
   font-weight: 400;
 }
 
@@ -75,10 +75,10 @@
 .marketplace-filter-actions button {
   min-height: 44px;
   padding: 8px 16px;
-  border: 1px solid var(--walnut);
+  border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm);
-  background: var(--walnut);
-  color: var(--ivory);
+  background: var(--teal-deep);
+  color: var(--canvas);
   font-weight: 650;
 }
 
@@ -88,12 +88,12 @@
   grid-area: filters;
   min-width: 0;
   padding: clamp(16px, 2vw, 24px);
-  background: color-mix(in srgb, var(--sand) 30%, var(--surface));
+  background: color-mix(in srgb, var(--mint) 30%, var(--surface));
 }
 
 .marketplace-filter-heading,
 .marketplace-count {
-  color: var(--walnut);
+  color: var(--teal-deep);
   font: 600 1.5rem/1.2 var(--font-display);
 }
 
@@ -102,17 +102,17 @@
 .marketplace-filter-fields fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .marketplace-filter-fields legend { margin-bottom: 8px; padding: 0; }
 .marketplace-filter-fields fieldset > label { display: flex; align-items: center; gap: 8px; padding-block: 3px; }
-.marketplace-filter-fields input[type="radio"] { margin: 0; accent-color: var(--brown); }
+.marketplace-filter-fields input[type="radio"] { margin: 0; accent-color: var(--action); }
 
 .marketplace-price-range {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  color: var(--muted);
+  color: var(--slate-text);
 }
 
 .marketplace-filter-actions { display: grid; gap: 6px; }
-.marketplace-filter-actions .marketplace-clear { background: transparent; border-color: transparent; color: var(--brown); }
+.marketplace-filter-actions .marketplace-clear { background: transparent; border-color: transparent; color: var(--action); }
 .marketplace-results { grid-area: results; min-width: 0; }
 .marketplace-count { margin-bottom: 14px; }
 .marketplace-message { padding: 24px; background: var(--surface); }
@@ -135,7 +135,7 @@
     border: 0;
     border-radius: inherit;
     background: transparent;
-    color: var(--walnut);
+    color: var(--teal-deep);
     font: 600 1.2rem/1.2 var(--font-display);
   }
   .marketplace-filter-fields { margin: 0; padding: 10px 16px 16px; }

@@ -47,7 +47,9 @@ export default function MyListings() {
       <Brand className="market-brand" /><Link to="/marketplace">Marketplace</Link><Link to="/requests">Requests</Link><Link to="/profile">My Profile</Link>
     </nav></header>
     <main className="listing-page">
-      <div className="listing-heading"><div><h1>My Listings</h1><p className="listing-muted">Manage the products you are selling.</p></div><Link className="listing-button" to="/sell">+ Sell an Item</Link></div>
+      <div className="listing-heading"><div><h1>My Listings</h1>
+        {!loading && !error && <p className="listing-muted" aria-live="polite">{products.length} {products.length === 1 ? 'product' : 'products'}</p>}
+      </div><Link className="listing-button" to="/sell">+ Sell an Item</Link></div>
       {loading && <p>Loading your listings...</p>}
       {error && <p className="listing-error" role="alert">{error}</p>}
       {!loading && !error && !products.length && <div className="listing-panel listing-empty"><h2>No listings yet</h2><p>Publish your first product to get started.</p><Link className="listing-button" to="/sell">Create a listing</Link></div>}

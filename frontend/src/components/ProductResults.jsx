@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import ProductList from './ProductList.jsx'
 
-export default function ProductResults({ query, emptyMessage, showCount = true }) {
+export default function ProductResults({ query, emptyMessage }) {
   const [products, setProducts] = useState(null)
+  const [total, setTotal] = useState(0)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export default function ProductResults({ query, emptyMessage, showCount = true }
         }
 
         const items = await response.json()
+        setTotal(Number(response.headers.get('X-Total-Count') ?? items.length))
         setProducts(items)
       } catch {
         if (!controller.signal.aborted) {
@@ -40,9 +42,9 @@ export default function ProductResults({ query, emptyMessage, showCount = true }
 
   return (
     <>
-      {showCount && <h2 className="marketplace-count" aria-live="polite">
-        {products.length} {products.length === 1 ? 'listing' : 'listings'}
-      </h2>}
+      <p className="marketplace-count" aria-live="polite">
+        {products.length < total ? `Showing ${products.length} of ` : ''}{total} {total === 1 ? 'product' : 'products'}
+      </p>
       {products.length > 0
         ? <ProductList products={products} />
         : <p className="marketplace-message">{emptyMessage}</p>}

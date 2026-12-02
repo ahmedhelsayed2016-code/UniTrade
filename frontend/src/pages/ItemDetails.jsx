@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
+import SellerRating from '../components/SellerRating.jsx'
 import { getProduct } from '../services/productService.js'
 import { createRequest, reportProduct } from '../services/communityService.js'
 import { addToCart, addToFavorites } from '../services/commerceService.js'
@@ -33,7 +34,7 @@ function ReviewSection({ productId }) {
   return (
     <section className="listing-panel review-section">
       <div className="listing-heading">
-        <div><h2>Reviews and Ratings</h2><p className="listing-muted">Feedback from students who completed an exchange.</p></div>
+        <div><h2>Reviews for this item</h2><p className="listing-muted">Feedback from students who completed an exchange.</p></div>
         <div className="review-summary"><strong>{data.averageRating ? data.averageRating.toFixed(1) : '—'} ★</strong><span>{data.reviewCount} {data.reviewCount === 1 ? 'review' : 'reviews'}</span></div>
       </div>
       {error && <p className="listing-error" role="alert">{error}</p>}
@@ -164,6 +165,7 @@ function ProductDetails({ id, user }) {
               <div className="listing-seller">
                 <h2>Seller information</h2>
                 <p>{product.seller ? `${product.seller.firstName} ${product.seller.lastName}` : 'Unknown seller'}</p>
+                {product.seller?._id && <SellerRating key={product.seller._id} sellerId={product.seller._id} />}
               </div>
               {isOwner ? <div className="listing-actions"><Link className="listing-button" to={`/products/${id}/edit`}>Edit listing</Link></div> : <div className="listing-actions">
                 <button className="listing-button" disabled={busy} onClick={() => openForm('contact')}>Contact seller / Request purchase</button>

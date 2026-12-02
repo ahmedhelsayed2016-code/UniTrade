@@ -1,7 +1,7 @@
 import express from "express";
 import mongoose from "mongoose";
 import Product from "../models/Product.js";
-import PurchaseRequest from "../models/PurchaseRequest.js";
+import PurchaseRequest, { includesProducts } from "../models/PurchaseRequest.js";
 import Report from "../models/Report.js";
 import { getSessionStudent, requireStudent } from "./middleware/requireStudent.js";
 import { ProductInputError, productFields, readProductImage } from "./productInput.js";
@@ -74,6 +74,8 @@ router.get("/", async (req, res) => {
         return res.status(400).json({ message: "Limit must be a positive whole number." });
     }
     const products = await Product.find(filter).sort(sortOptions[sort]).limit(limit).populate("seller", "firstName lastName");
+    const total = limit && products.length === limit ? await Product.countDocuments(filter) : products.length;
+    res.set("X-Total-Count", String(total));
     res.json(products);
 });
 
@@ -131,7 +133,8 @@ router.patch("/:id", requireStudent, validateProductId, readProductBody, async (
             returnDocument: "after", runValidators: true, session
         });
         if (!listing) return null;
-        await PurchaseRequest.updateMany({ product: listing._id, status: "pending" }, { $set: { status: "cancelled" } }, { session });
+        if (!listing.imageUrl) throw new ProductInputError("Add a product photo before saving this listing.");
+        await PurchaseRequest.updateMany({ ...includesProducts([listing._id]), status: "pending" }, { $set: { status: "cancelled" } }, { session });
         return listing;
     });
     if (!product) return res.status(404).json({ message: "Editable listing not found. Reserved or sold listings cannot be edited." });
@@ -142,7 +145,7 @@ router.delete("/:id", requireStudent, validateProductId, async (req, res) => {
     const removed = await mongoose.connection.transaction(async session => {
         const result = await Product.updateOne(editableListing(req), { $set: { status: "removed" } }, { session });
         if (!result.matchedCount) return false;
-        await PurchaseRequest.updateMany({ product: req.params.id, status: "pending" }, { $set: { status: "cancelled" } }, { session });
+        await PurchaseRequest.updateMany({ ...includesProducts([req.params.id]), status: "pending" }, { $set: { status: "cancelled" } }, { session });
         await Report.updateMany({ product: req.params.id, status: "open" }, { $set: { status: "resolved", resolution: "removed" } }, { session });
         return true;
     });

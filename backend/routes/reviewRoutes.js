@@ -1,7 +1,7 @@
 import express from "express";
 import mongoose from "mongoose";
 import Review from "../models/Review.js";
-import PurchaseRequest from "../models/PurchaseRequest.js";
+import PurchaseRequest, { requestProductIds } from "../models/PurchaseRequest.js";
 import { requireStudent } from "./middleware/requireStudent.js";
 
 const router = express.Router();
@@ -17,7 +17,7 @@ router.get("/product/:productId", async (req, res, next) => {
             return res.status(400).json({ message: "Invalid product ID." });
         }
 
-        const reviews = await Review.find({ product: req.params.productId })
+        const reviews = await Review.find({ $or: [{ product: req.params.productId }, { additionalProducts: req.params.productId }] })
             .populate("reviewer", "firstName lastName username")
             .sort({ createdAt: -1 })
             .lean();
@@ -30,6 +30,18 @@ router.get("/product/:productId", async (req, res, next) => {
     } catch (error) {
         next(error);
     }
+});
+
+router.get("/seller/:sellerId", async (req, res) => {
+    if (!validId(req.params.sellerId)) {
+        return res.status(400).json({ message: "Invalid seller ID." });
+    }
+    const [summary] = await Review.aggregate([
+        { $match: { seller: new mongoose.Types.ObjectId(req.params.sellerId) } },
+        { $group: { _id: null, reviewCount: { $sum: 1 }, averageRating: { $avg: "$rating" } } }
+    ]);
+    res.set("Cache-Control", "no-store");
+    res.json({ reviewCount: summary?.reviewCount ?? 0, averageRating: summary?.averageRating ?? null });
 });
 
 // All endpoints below require a valid student session.
@@ -81,9 +93,10 @@ router.post("/", async (req, res, next) => {
             return res.status(403).json({ message: "You cannot review your own listing." });
         }
 
+        const [product, ...additionalProducts] = requestProductIds(exchange);
         const review = await Review.create({
             exchange: exchange._id,
-            product: exchange.product,
+            product, additionalProducts: additionalProducts.length ? additionalProducts : undefined,
             reviewer: req.student._id,
             seller: exchange.seller,
             rating: numericRating,

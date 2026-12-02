@@ -66,7 +66,7 @@ export default function Favorites() {
         <Link to="/requests">Requests</Link>
       </nav></header>
 
-      <main className="listing-page commerce-page">
+      <main className="listing-page commerce-page favorites-page">
         <div className="listing-heading">
           <div><h1>My Favorites</h1><p className="listing-muted">Products you want to come back to.</p></div>
           <Link className="listing-button listing-secondary" to="/marketplace">Browse marketplace</Link>

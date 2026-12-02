@@ -1,19 +1,14 @@
 .register-page {
   --account-gutter: clamp(20px, 5vw, 44px);
   --account-top: clamp(21px, 4vw, 30px);
-  --account-banner:
-    radial-gradient(ellipse at top right, rgb(184 154 99 / 19%), transparent 62%),
-    linear-gradient(120deg, var(--espresso), var(--walnut));
+  --account-banner: var(--mint);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   justify-items: center;
   min-height: 100svh;
   padding: clamp(18px, 5vw, 64px) clamp(12px, 4vw, 42px);
-  background:
-    radial-gradient(ellipse at 16% 8%, rgb(184 154 99 / 24%), transparent 36rem),
-    radial-gradient(ellipse at 90% 92%, rgb(115 124 101 / 13%), transparent 34rem),
-    linear-gradient(155deg, var(--surface), var(--ivory) 53%);
+  background: var(--canvas);
 }
 
 .register-card {
@@ -30,9 +25,9 @@
 .register-header {
   margin: calc(-1 * var(--account-top)) calc(-1 * var(--account-gutter)) clamp(22px, 4vw, 32px);
   padding: clamp(22px, 3.6vw, 32px) var(--account-gutter);
-  border-block-end: 2px solid var(--gold);
+  border-block-end: 2px solid var(--accent);
   background: var(--account-banner);
-  color: var(--ivory);
+  color: var(--canvas);
 }
 
 .register-header h1 {
@@ -45,7 +40,7 @@
 
 .register-header p {
   margin-block-start: 8px;
-  color: var(--sand);
+  color: var(--mint);
   font-size: .94rem;
   overflow-wrap: anywhere;
 }
@@ -54,11 +49,11 @@
   --brand-size: 42px;
   min-height: 44px;
   margin-block-end: 15px;
-  color: var(--ivory);
+  color: var(--canvas);
 }
 
-.account-brand:hover { color: var(--sand); }
-.account-brand:focus-visible { outline-color: var(--gold); }
+.account-brand:hover { color: var(--mint); }
+.account-brand:focus-visible { outline-color: var(--accent); }
 
 .register-fields {
   display: grid;
@@ -85,7 +80,7 @@
   align-content: start;
   min-width: 0;
   gap: 6px;
-  color: var(--ink);
+  color: var(--charcoal);
   font-size: .9rem;
   font-weight: 650;
   text-align: start;
@@ -106,23 +101,23 @@
 
 .register-field :is(input, select) {
   background: var(--surface);
-  color: var(--ink);
+  color: var(--charcoal);
   font-weight: 400;
   text-align: start;
 }
 
 .register-field :is(input, select):enabled:hover {
-  border-color: var(--brown);
+  border-color: var(--action);
 }
 
 .register-field :is(input, select):focus {
-  border-color: var(--brown);
-  box-shadow: 0 0 0 3px rgb(184 154 99 / 22%);
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px rgb(71 169 157 / 22%);
 }
 
 .register-field input::placeholder,
 .register-field select:invalid {
-  color: var(--muted);
+  color: var(--slate);
   opacity: 1;
 }
 
@@ -147,12 +142,12 @@
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: var(--ivory);
-  color: var(--walnut);
+  background: var(--canvas);
+  color: var(--teal-deep);
 }
 
 .photo-upload-name {
-  color: var(--muted);
+  color: var(--slate);
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -167,16 +162,16 @@
 }
 
 .photo-upload:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
-.photo-upload:has(input:enabled:hover) { border-color: var(--brown); background: var(--ivory); }
-.photo-upload:has(input:user-invalid) { border-color: var(--burgundy); }
+.photo-upload:has(input:enabled:hover) { border-color: var(--action); background: var(--canvas); }
+.photo-upload:has(input:user-invalid) { border-color: var(--error-ink); }
 
 .register-field :is(input, select):user-invalid,
 .register-field input[aria-invalid="true"] {
-  border-color: var(--burgundy);
+  border-color: var(--error-ink);
 }
 
 .password-error {
-  color: var(--burgundy);
+  color: var(--error-ink);
 }
 
 .register-password,
@@ -192,7 +187,7 @@
 .register-footer button {
   border: 0;
   background: transparent;
-  color: var(--brown);
+  color: var(--action);
   font-weight: 650;
 }
 
@@ -208,7 +203,7 @@
 }
 
 .register-password button:enabled:hover {
-  background: var(--ivory);
+  background: var(--canvas);
 }
 
 .register-date span {
@@ -218,7 +213,7 @@
   max-inline-size: calc(100% - 56px);
   transform: translateY(-50%);
   background: var(--surface);
-  color: var(--muted);
+  color: var(--slate);
   font-size: 1rem;
   font-weight: 400;
   pointer-events: none;
@@ -235,13 +230,13 @@
 }
 
 .register-field small {
-  color: var(--muted);
+  color: var(--slate);
 }
 
 .register-submit {
-  border-color: var(--walnut);
-  background: var(--walnut);
-  color: var(--ivory);
+  border-color: var(--teal-deep);
+  background: var(--teal-deep);
+  color: var(--canvas);
   font-weight: 700;
 }
 
@@ -250,8 +245,8 @@
 }
 
 .register-submit:enabled:hover {
-  border-color: var(--espresso);
-  background: var(--espresso);
+  border-color: var(--teal-dark);
+  background: var(--teal-dark);
   box-shadow: var(--shadow-sm);
 }
 
@@ -264,21 +259,21 @@
   margin: 14px 0 0;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: var(--ivory);
+  background: var(--canvas);
   font-size: .9rem;
   text-align: center;
   overflow-wrap: anywhere;
 }
 
 .register-status:is(.password-error, .login-error):not(:empty) {
-  background: color-mix(in srgb, var(--burgundy) 8%, var(--surface));
+  background: var(--error-bg);
 }
 
 .register-footer {
   margin-block-start: 22px;
   padding-block-start: 17px;
   border-block-start: 1px solid var(--line);
-  color: var(--muted);
+  color: var(--slate);
   font-size: .9rem;
   text-align: center;
 }
@@ -288,7 +283,7 @@
   min-height: 44px;
   align-items: center;
   padding-inline: 5px;
-  color: var(--brown);
+  color: var(--action);
   font-weight: 700;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -296,7 +291,7 @@
 }
 
 .register-footer :is(button:enabled, a):hover {
-  color: var(--espresso);
+  color: var(--teal-dark);
 }
 
 @media (max-width: 640px) {

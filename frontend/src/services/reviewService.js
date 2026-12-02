@@ -12,6 +12,11 @@ export async function getMyReviews(signal) {
   return data
 }
 
+export async function getSellerRating(sellerId, signal) {
+  const { data } = await api.get(`/seller/${sellerId}`, { signal })
+  return data
+}
+
 export async function createReview(exchangeId, rating, comment) {
   const { data } = await api.post('/', { exchangeId, rating, comment })
   return data

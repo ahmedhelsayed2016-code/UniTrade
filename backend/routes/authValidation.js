@@ -14,12 +14,12 @@ export function normalizeEmail(value) {
 }
 
 export function passwordError(password) {
-    if (typeof password !== "string" || [...password].length < 15) return "Use at least 15 characters.";
+    if (typeof password !== "string" || [...password].length < 8) return "Use at least 8 characters.";
     if (bcrypt.truncates(password)) return "That password is too long. Try a shorter passphrase.";
     return null;
 }
 
-async function readPhoto(value) {
+export async function readPhoto(value) {
     if (value == null) return {};
     if (typeof value !== "string" || value.length > Math.ceil(maxPhotoBytes / 3) * 4 + 32) {
         throw new Error("Choose an image of 512 KB or less.");

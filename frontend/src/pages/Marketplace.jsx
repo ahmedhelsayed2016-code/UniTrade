@@ -22,13 +22,17 @@ export default function Marketplace() {
   ).toString()
   const hasFilters = Object.values(filters).some(Boolean)
 
-  function updateParams(changes) {
+  function updateParams(changes, options) {
     const next = new URLSearchParams(searchParams)
     for (const [name, value] of Object.entries(changes)) {
       if (value) next.set(name, value)
       else next.delete(name)
     }
-    setSearchParams(next)
+    setSearchParams(next, options)
+  }
+
+  function searchListings(keyword) {
+    if (keyword !== search) updateParams({ search: keyword }, { replace: true })
   }
 
   return (
@@ -42,8 +46,8 @@ export default function Marketplace() {
         <h1 className="marketplace-title">Marketplace</h1>
         <div className="marketplace-layout">
           <div className="marketplace-toolbar">
-            <SearchBar className="marketplace-search" label="Search listings"
-              search={search} onSearch={keyword => updateParams({ search: keyword })} />
+            <SearchBar className="marketplace-search" label="Search listings" placeholder="Search listings"
+              search={search} onLiveSearch={searchListings} onSearch={searchListings} />
             <label className="marketplace-sort">
               Sort by
               <select name="sort" value={sort} onChange={event => updateParams({ sort: event.target.value })}>

@@ -14,7 +14,7 @@ import ModeratorDashboard from './pages/ModeratorDashboard.jsx'
 import Cart from './pages/Cart.jsx'
 import Favorites from './pages/Favorites.jsx'
 import api from './services/api.js'
-import { apiMessage } from './services/authForm.js'
+import { apiMessage, readPhoto } from './services/authForm.js'
 import './pages/Listings.css'
 import './pages/Community.css'
 import './pages/Phase45.css'
@@ -48,6 +48,11 @@ function AppRoutes() {
   async function register(fields) {
     await api.post('/register', fields)
     navigate('/login', { replace: true })
+  }
+
+  async function saveProfile({ photo, ...fields }) {
+    const { data } = await api.patch('/me', { ...fields, photo: photo ? await readPhoto(photo) : undefined })
+    setUser(data.student)
   }
 
   async function login({ email, password }) {
@@ -86,7 +91,7 @@ function AppRoutes() {
       <Route path="/" element={<Home user={user} onLogout={logout} />} />
       <Route path="/register" element={<Register onRegister={register} />} />
       <Route path="/login" element={checkingSession ? null : <Login onLogin={login} />} />
-      <Route path="/profile" element={protectedPage(<Profile user={user} onLogout={logout} />)} />
+      <Route path="/profile" element={protectedPage(<Profile user={user} onLogout={logout} onSave={saveProfile} />)} />
       <Route path="/marketplace" element={<Marketplace />} />
       <Route path="/sell" element={protectedPage(<SellItem />)} />
       <Route path="/my-listings" element={protectedPage(<MyListings />)} />

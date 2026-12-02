@@ -5,6 +5,7 @@ const { ObjectId } = mongoose.Schema.Types;
 const reviewSchema = new mongoose.Schema({
     exchange: { type: ObjectId, ref: "PurchaseRequest", required: true, unique: true },
     product: { type: ObjectId, ref: "Product", required: true, index: true },
+    additionalProducts: { type: [{ type: ObjectId, ref: "Product" }], default: undefined, index: true },
     reviewer: { type: ObjectId, ref: "Student", required: true },
     seller: { type: ObjectId, ref: "Student", required: true, index: true },
     rating: { type: Number, required: true, min: 1, max: 5, validate: Number.isInteger },

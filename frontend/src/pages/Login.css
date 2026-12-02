@@ -11,7 +11,7 @@
 }
 
 .login-error {
-  color: var(--burgundy);
+  color: var(--error-ink);
 }
 
 .login-forgot {
@@ -20,7 +20,7 @@
   align-items: center;
   min-height: 44px;
   padding-inline: 5px;
-  color: var(--brown);
+  color: var(--action);
   font-size: .875rem;
   font-weight: 650;
   text-decoration-thickness: 1px;
@@ -29,7 +29,7 @@
 }
 
 .login-forgot:hover {
-  color: var(--espresso);
+  color: var(--teal-dark);
 }
 
 @media (max-width: 640px) {

@@ -4,7 +4,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
-  color: var(--walnut);
+  color: var(--teal-deep);
   box-shadow: var(--shadow-sm);
 }
 
@@ -18,8 +18,8 @@
   display: grid;
   place-items: center;
   aspect-ratio: 3 / 2;
-  background: var(--ivory);
-  color: var(--muted);
+  background: var(--canvas);
+  color: var(--slate-text);
 }
 
 .product-card-media img {
@@ -42,15 +42,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px 12px;
-  color: var(--muted);
+  color: var(--slate);
   font-size: 0.875rem;
 }
 
 .product-card-condition {
   padding: 3px 8px;
   border-radius: 6px;
-  background: var(--ivory);
-  color: var(--espresso);
+  background: var(--canvas);
+  color: var(--teal-dark);
 }
 
 .product-card-body h3 {
@@ -58,7 +58,7 @@
 }
 
 .product-card-price {
-  color: var(--burgundy);
+  color: var(--price);
   font-size: 1.2rem;
 }
 
