@@ -30,17 +30,73 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
+if (!process.env.JWT_SECRET) {
+    throw new Error(
+        "Set JWT_SECRET in backend/.env before starting the server"
+    );
+}
+
+if (!isCloudinaryConfigured()) {
+    console.warn(
+        "Cloudinary is not configured: new image uploads will fail."
+    );
+}
+
+let dbInitPromise;
+
+const ensureDatabaseReady = () => {
+    if (!dbInitPromise) {
+        dbInitPromise = connectDB()
+            .then(() =>
+                Promise.all([
+                    Student.init(),
+                    Product.init(),
+                    PurchaseRequest.init(),
+                    Report.init(),
+                    Review.init()
+                ])
+            )
+            .catch((err) => {
+                dbInitPromise = null;
+                throw err;
+            });
+    }
+    return dbInitPromise;
+};
+
 const app = express();
 
 app.use(cookieParser());
 
-app.use(cors({
-    origin:
-        process.env.FRONTEND_ORIGIN ||
-        "http://localhost:5173",
+const allowedOrigins = [
+    "http://localhost:5173",
+    ...(process.env.FRONTEND_ORIGIN
+        ? process.env.FRONTEND_ORIGIN.split(",").map((url) =>
+            url.trim().replace(/\/$/, "")
+        )
+        : [])
+];
 
-    credentials: true
-}));
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+            return callback(new Error("Not allowed by CORS"));
+        },
+        credentials: true
+    })
+);
+
+app.use(async (req, res, next) => {
+    try {
+        await ensureDatabaseReady();
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
 
 app.use("/api/auth", authRoutes);
 
@@ -66,50 +122,39 @@ app.use(
 
 app.use("/api", notFound);
 
-const frontendFolder = fileURLToPath(
-    new URL("../frontend/dist/", import.meta.url)
-);
-
-app.use(express.static(frontendFolder));
+if (process.env.VERCEL) {
+    app.get("/", (req, res) => {
+        res.json({ message: "UniTrade API is running" });
+    });
+} else {
+    const frontendFolder = fileURLToPath(
+        new URL("../frontend/dist/", import.meta.url)
+    );
+    app.use(express.static(frontendFolder));
+}
 
 app.use(errorHandler);
 
-if (!process.env.JWT_SECRET) {
-    throw new Error(
-        "Set JWT_SECRET in backend/.env before starting the server"
-    );
-}
+if (!process.env.VERCEL) {
+    await ensureDatabaseReady();
 
-if (!isCloudinaryConfigured()) {
-    console.warn(
-        "Cloudinary is not configured: new image uploads will fail."
-    );
-}
+    const port = process.env.PORT || 5000;
 
-await connectDB();
-
-await Promise.all([
-    Student.init(),
-    Product.init(),
-    PurchaseRequest.init(),
-    Report.init(),
-    Review.init()
-]);
-
-const port = process.env.PORT || 5000;
-
-app.listen(
-    port,
-    localMailEnabled() ? "127.0.0.1" : undefined,
-    () => {
-        console.log(
-            `Server listening on http://localhost:${port}`
-        );
-
-        if (localMailEnabled()) {
+    app.listen(
+        port,
+        localMailEnabled() ? "127.0.0.1" : undefined,
+        () => {
             console.log(
-                `Development email outbox: ${outboxPath()}`
+                `Server listening on http://localhost:${port}`
             );
+
+            if (localMailEnabled()) {
+                console.log(
+                    `Development email outbox: ${outboxPath()}`
+                );
+            }
         }
-    }
-);
+    );
+}
+
+export default app;
