@@ -15,7 +15,9 @@ export default function PhotoUpload({ name, label, onChange }) {
             onChange?.(event)
           }} />
       </div>
-      <small id={`${name}-hint`}>Optional · JPG, PNG, or WebP · Up to 512 KB</small>
+      <small id={`${name}-hint`}>
+        Optional · JPG, PNG, or WebP · Up to 5 MB
+      </small>
     </div>
   )
 }
