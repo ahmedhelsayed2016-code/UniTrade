@@ -10,9 +10,15 @@ export function passwordError(password) {
 }
 
 export function photoError(file) {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return 'Choose a JPG, PNG, or WebP image.'
-  if (file.size === 0 || file.size > 512 * 1024) return 'Choose a non-empty image of 512 KB or less.'
-  return ''
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        return 'Choose a JPG, PNG, or WebP image.';
+    }
+
+    if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+        return 'Choose a non-empty image of 5 MB or less.';
+    }
+
+    return '';
 }
 
 export function readPhoto(file) {

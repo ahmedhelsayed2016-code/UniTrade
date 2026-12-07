@@ -127,7 +127,9 @@ export default function ProductForm({
               />
             </label>
 
-            <p className="listing-muted">JPG, PNG or WebP — Maximum 512 KB</p>
+            <p className="listing-muted">
+               JPG, PNG or WebP — Maximum 5 MB
+            </p>
 
             {editing && initialProduct.imageUrl && (
               <p className="listing-muted">
