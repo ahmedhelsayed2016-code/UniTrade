@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import SellerRating from '../components/SellerRating.jsx'
 import { getProduct } from '../services/productService.js'
 import { createRequest, contactSeller, reportProduct } from '../services/communityService.js'
@@ -170,13 +169,7 @@ function ProductDetails({ id, user }) {
 
   return (
     <div className="market-page">
-      <header className="market-header">
-        <nav className="market-width listing-nav">
-          <Brand className="market-brand" />
-          <Link to="/marketplace">Marketplace</Link>
-          {user && <><Link to="/cart">My Cart</Link><Link to="/favorites">Favorites</Link><Link to="/requests">Requests</Link></>}
-        </nav>
-      </header>
+      
       <main className="listing-page">
         <Link className="listing-back" to="/marketplace">← Back to Marketplace</Link>
         {loading && <p>Loading product...</p>}

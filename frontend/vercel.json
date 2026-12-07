@@ -1,8 +1,14 @@
-{
+
+    {
+    "trailingSlash": false,
     "rewrites": [
         {
-        "source": "/(.*)",
+        "source": "/api/:path*",
+        "destination": "https://uni-trade-backend.vercel.app/api/:path*"
+        },
+        {
+        "source": "/((?!api/).*)",
         "destination": "/index.html"
         }
     ]
-}
+    }

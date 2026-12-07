@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import { getFavorites, removeFromFavorites, addToCart } from '../services/commerceService.js'
 import { apiMessage } from '../services/authForm.js'
 
@@ -59,12 +58,7 @@ export default function Favorites() {
 
   return (
     <div className="market-page">
-      <header className="market-header"><nav className="market-width listing-nav">
-        <Brand className="market-brand" />
-        <Link to="/marketplace">Marketplace</Link>
-        <Link to="/cart">My Cart</Link>
-        <Link to="/requests">Requests</Link>
-      </nav></header>
+      
 
       <main className="listing-page commerce-page favorites-page">
         <div className="listing-heading">

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import { getMyProducts, deleteProduct } from '../services/productService.js'
 import { apiMessage } from '../services/authForm.js'
 
@@ -43,9 +42,7 @@ export default function MyListings() {
     finally { setDeletingId(null) }
   }
   return <div className="market-page">
-    <header className="market-header"><nav className="market-width listing-nav">
-      <Brand className="market-brand" /><Link to="/marketplace">Marketplace</Link><Link to="/requests">Requests</Link><Link to="/profile">My Profile</Link>
-    </nav></header>
+    
     <main className="listing-page">
       <div className="listing-heading"><div><h1>My Listings</h1>
         {!loading && !error && <p className="listing-muted" aria-live="polite">{products.length} {products.length === 1 ? 'product' : 'products'}</p>}

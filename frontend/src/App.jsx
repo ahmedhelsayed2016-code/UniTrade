@@ -9,6 +9,7 @@ import {
   useLocation
 } from 'react-router-dom'
 
+import Navbar from './components/Navbar.jsx'
 import Login from './pages/Login.jsx'
 import Home from './pages/Home.jsx'
 import Marketplace from './pages/Marketplace.jsx'
@@ -220,6 +221,10 @@ function AppRoutes() {
         </p>
       )}
 
+      {!checkingSession && (
+        <Navbar key={location.pathname} user={user} onLogout={logout} loggingOut={loggingOut} />
+      )}
+
       <Routes>
 
         <Route
@@ -227,7 +232,6 @@ function AppRoutes() {
           element={
             <Home
               user={user}
-              onLogout={logout}
             />
           }
         />

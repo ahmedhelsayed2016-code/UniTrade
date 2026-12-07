@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import SearchBar from '../components/SearchBar.jsx'
@@ -15,54 +14,17 @@ function showSection(id) {
   section?.focus({ preventScroll: true })
   section?.scrollIntoView({ block: 'start' })
 }
-export default function Home({ user, onLogout }) {
+export default function Home({ user }) {
   const navigate = useNavigate()
-  const [menuOpen, setMenuOpen] = useState(false)
   const listingsQuery = new URLSearchParams({ sort: 'newest', limit: '3' })
-  const menuButton = useRef(null)
   function searchMarketplace(keyword) {
     const query = new URLSearchParams()
     if (keyword) query.set('search', keyword)
     navigate({ pathname: '/marketplace', search: query.toString() })
   }
-  function jumpTo(id) {
-    setMenuOpen(false)
-    requestAnimationFrame(() => showSection(id))
-  }
-  function closeOnEscape(event) {
-    if (event.key === 'Escape' && menuOpen) {
-      setMenuOpen(false)
-      menuButton.current?.focus()
-    }
-  }
-  function closeMenu() { setMenuOpen(false) }
 
   return <div className="market-page campus-home">
-    <header className="market-header">
-      <nav className="market-width market-nav" aria-label="Main navigation" onKeyDown={closeOnEscape}>
-        <Brand className="market-brand" onClick={closeMenu} />
-        <button ref={menuButton} className="market-menu-toggle" type="button" aria-controls="market-navigation"
-          aria-expanded={menuOpen} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-          onClick={() => setMenuOpen(open => !open)}><span aria-hidden="true" /></button>
-        <div className="market-nav-items" id="market-navigation" data-open={menuOpen}>
-          <div className="market-links">
-            <button type="button" onClick={() => jumpTo('market-categories')}>Categories</button>
-            <Link to="/marketplace" onClick={closeMenu}>Marketplace</Link>
-          </div>
-          <div className="market-account">
-            {user ? <>
-              <Link to="/favorites" onClick={closeMenu}>Favorites</Link>
-              <Link to="/cart" onClick={closeMenu}>Cart</Link>
-              <Link to="/my-listings" onClick={closeMenu}>My Listings</Link>
-              <Link to="/requests" onClick={closeMenu}>Requests</Link>
-              {user.role === 'moderator' && <Link to="/moderator" onClick={closeMenu}>Moderation</Link>}
-              <Link to="/profile" onClick={closeMenu}>My profile</Link>
-              <button type="button" onClick={onLogout}>Log out</button>
-            </> : <Link to="/login" onClick={closeMenu}>Log in</Link>}
-          </div>
-        </div>
-      </nav>
-    </header>
+    
     <main className="market-width market-main">
       <section className="market-hero" aria-labelledby="market-heading">
         <div className="market-welcome">

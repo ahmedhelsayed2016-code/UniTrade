@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 
 import {
   getModeration,
@@ -200,19 +198,7 @@ export default function ModeratorDashboard() {
   return (
     <div className="market-page">
 
-      <header className="market-header">
-        <nav className="market-width listing-nav">
-          <Brand className="market-brand" />
-
-          <Link to="/marketplace">
-            Marketplace
-          </Link>
-
-          <Link to="/profile">
-            My Profile
-          </Link>
-        </nav>
-      </header>
+      
 
       <main className="listing-page moderator-page">
 

@@ -1,0 +1,165 @@
+
+.unitrade-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #104e49;
+    color: #fff;
+    border-bottom: 1px solid #286b65;
+}
+
+.unitrade-nav {
+    width: calc(100% - 24px);
+    max-width: 1500px;
+    min-height: 60px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+}
+
+.unitrade-nav .unitrade-brand {
+    color: #fff;
+    flex: 0 0 auto;
+    font-size: 20px;
+    text-decoration: none;
+}
+
+.unitrade-nav .unitrade-brand .site-brand-mark {
+    width: 36px;
+    height: 36px;
+}
+
+.unitrade-navigation {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.unitrade-links,
+.unitrade-account {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.unitrade-navigation a,
+.unitrade-navigation button {
+    padding: 8px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #e4f3ee;
+    font: inherit;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.unitrade-navigation a:hover,
+.unitrade-navigation button:hover,
+.unitrade-navigation a.active {
+    background: #286b65;
+    color: #fff;
+}
+
+.unitrade-navigation a:focus-visible,
+.unitrade-navigation button:focus-visible,
+.unitrade-toggle:focus-visible {
+    outline: 2px solid #bce9d8;
+    outline-offset: 2px;
+}
+
+.unitrade-navigation button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.unitrade-toggle {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .unitrade-nav .unitrade-toggle {
+        display: none;
+    }
+
+    .unitrade-nav .unitrade-navigation {
+        display: flex;
+        position: static;
+    }
+}
+
+@media (max-width: 767px) {
+    .unitrade-nav {
+        justify-content: space-between;
+    }
+
+    .unitrade-toggle {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid #a4ccc4;
+        border-radius: 8px;
+        background: transparent;
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .unitrade-navigation {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        width: min(280px, 100%);
+        max-height: 80vh;
+        overflow-y: auto;
+        background: #104e49;
+        border: 1px solid #286b65;
+        border-radius: 10px;
+        padding: 8px;
+        box-sizing: border-box;
+        box-shadow: 0 12px 25px #0003;
+    }
+
+    .unitrade-navigation.is-open {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+    }
+
+    .unitrade-links,
+    .unitrade-account {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 2px;
+    }
+
+    .unitrade-navigation a,
+    .unitrade-navigation button {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        font-size: 14px;
+        text-align: left;
+        white-space: normal;
+        min-height: 44px;
+        box-sizing: border-box;
+    }
+
+    .unitrade-account {
+        border-top: 1px solid #66968f;
+        padding-top: 6px;
+    }
+}
