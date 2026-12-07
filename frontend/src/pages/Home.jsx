@@ -18,9 +18,7 @@ function showSection(id) {
 export default function Home({ user, onLogout }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [search, setSearch] = useState('')
   const listingsQuery = new URLSearchParams({ sort: 'newest', limit: '3' })
-  if (search) listingsQuery.set('search', search)
   const menuButton = useRef(null)
   function searchMarketplace(keyword) {
     const query = new URLSearchParams()
@@ -72,7 +70,7 @@ export default function Home({ user, onLogout }) {
           <h1 id="market-heading">Buy and sell <span>on campus</span></h1>
           <p>Secondhand textbooks, electronics, and university supplies for students.</p>
           <SearchBar className="market-search" label="Search marketplace" placeholder="Search listings"
-            search={search} onLiveSearch={setSearch} onSearch={searchMarketplace} />
+            onSearch={searchMarketplace} />
           <div className="market-hero-actions">
             <Link className="market-primary" to="/marketplace">Browse marketplace</Link>
             {!user && <Link className="market-sell" to="/register">Create an account</Link>}
@@ -94,13 +92,11 @@ export default function Home({ user, onLogout }) {
       </section>
       <section className="market-section" id="market-listings" aria-labelledby="market-listings-title" tabIndex={-1}>
         <div className="home-section-heading">
-          <h2 id="market-listings-title">{search ? 'Matching listings' : 'Recent listings'}</h2>
-          <Link to={search ? `/marketplace?${new URLSearchParams({ search })}` : '/marketplace'}>
-            {search ? 'View all matches' : 'View all listings'}
-          </Link>
+          <h2 id="market-listings-title">Recent listings</h2>
+          <Link to="/marketplace">View all listings</Link>
         </div>
-        <ProductResults key={search} query={listingsQuery.toString()}
-          emptyMessage={search ? 'No listings match your search.' : 'No products are available yet.'} />
+        <ProductResults query={listingsQuery.toString()}
+          emptyMessage="No products are available yet." />
       </section>
     </main>
     <footer className="market-footer"><div className="market-width market-footer-content">
