@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import ProductList from './ProductList.jsx'
 
-export default function ProductResults({ query, emptyMessage }) {
+export default function ProductResults({ query, search = '', emptyMessage }) {
   const [products, setProducts] = useState(null)
   const [total, setTotal] = useState(0)
   const [error, setError] = useState('')
@@ -43,13 +43,20 @@ export default function ProductResults({ query, emptyMessage }) {
   if (error) return <p className="marketplace-message" role="alert">{error}</p>
   if (products === null) return <p className="marketplace-message" role="status">Loading products…</p>
 
+  const keyword = search.trim().replace(/\s+/g, ' ').toLowerCase()
+  const filteredProducts = products.filter(product =>
+    (product.title || '').toLowerCase().includes(keyword) ||
+    (product.description || '').toLowerCase().includes(keyword)
+  )
+  const resultCount = keyword ? filteredProducts.length : total
+
   return (
     <>
       <p className="marketplace-count" aria-live="polite">
-        {products.length < total ? `Showing ${products.length} of ` : ''}{total} {total === 1 ? 'product' : 'products'}
+        {filteredProducts.length < resultCount ? `Showing ${filteredProducts.length} of ` : ''}{resultCount} {resultCount === 1 ? 'product' : 'products'}
       </p>
-      {products.length > 0
-        ? <ProductList products={products} />
+      {filteredProducts.length > 0
+        ? <ProductList products={filteredProducts} />
         : <p className="marketplace-message">{emptyMessage}</p>}
     </>
   )

@@ -1,23 +1,14 @@
-import { useEffect, useEffectEvent, useId, useState } from 'react'
+import { useId, useState } from 'react'
 
-export default function SearchBar({ className, label, search = '', placeholder = 'Search by title or description', onLiveSearch, onSearch }) {
+export default function SearchBar({ className, label, search = '', placeholder = 'Search by title or description', onSearch }) {
   const id = useId()
   const [draft, setDraft] = useState(search)
   const [previousSearch, setPreviousSearch] = useState(search)
-  const applyLiveSearch = useEffectEvent(onLiveSearch)
 
-  // Sync external changes (such as Back) without disturbing the cursor while typing.
   if (previousSearch !== search) {
     setPreviousSearch(search)
     if (draft.trim() !== search) setDraft(search)
   }
-
-  useEffect(() => {
-    const keyword = draft.trim()
-    if (keyword === search) return
-    const timer = setTimeout(() => applyLiveSearch(keyword), 250)
-    return () => clearTimeout(timer)
-  }, [draft, search])
 
   function handleSubmit(event) {
     event.preventDefault()
