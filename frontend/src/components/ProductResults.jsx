@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import ProductList from './ProductList.jsx'
 
-export default function ProductResults({ query, search = '', emptyMessage }) {
+const pageSize = 10
+
+export default function ProductResults({ query, page, onPageChange, emptyMessage }) {
   const [products, setProducts] = useState(null)
   const [total, setTotal] = useState(0)
   const [error, setError] = useState('')
@@ -13,6 +15,10 @@ export default function ProductResults({ query, search = '', emptyMessage }) {
       try {
         const url = new URL('/api/products', window.location.origin)
         url.search = query
+        if (page !== undefined) {
+          url.searchParams.set('page', page)
+          url.searchParams.set('limit', pageSize)
+        }
         const response = await fetch(url, { signal: controller.signal })
         if (!response.ok) {
           if (response.status === 400) {
@@ -38,26 +44,32 @@ export default function ProductResults({ query, search = '', emptyMessage }) {
 
     loadProducts()
     return () => controller.abort()
-  }, [query])
+  }, [query, page])
 
   if (error) return <p className="marketplace-message" role="alert">{error}</p>
   if (products === null) return <p className="marketplace-message" role="status">Loading products…</p>
 
-  const keyword = search.trim().replace(/\s+/g, ' ').toLowerCase()
-  const filteredProducts = products.filter(product =>
-    (product.title || '').toLowerCase().includes(keyword) ||
-    (product.description || '').toLowerCase().includes(keyword)
-  )
-  const resultCount = keyword ? filteredProducts.length : total
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+  const firstPage = Math.max(1, Math.min(page - 2, totalPages - 4))
 
   return (
     <>
       <p className="marketplace-count" aria-live="polite">
-        {filteredProducts.length < resultCount ? `Showing ${filteredProducts.length} of ` : ''}{resultCount} {resultCount === 1 ? 'product' : 'products'}
+        {products.length < total ? `Showing ${products.length} of ` : ''}{total} {total === 1 ? 'product' : 'products'}
       </p>
-      {filteredProducts.length > 0
-        ? <ProductList products={filteredProducts} />
-        : <p className="marketplace-message">{emptyMessage}</p>}
+      {products.length > 0
+        ? <ProductList products={products} />
+        : <p className="marketplace-message">{total > 0 ? 'No products on this page.' : emptyMessage}</p>}
+      {page !== undefined && (totalPages > 1 || page > 1) && (
+        <nav className="marketplace-pagination" aria-label="Marketplace pagination">
+          <button type="button" disabled={page <= 1} onClick={() => onPageChange(Math.min(page - 1, totalPages))}>Previous</button>
+          {Array.from({ length: Math.min(5, totalPages) }, (_, index) => firstPage + index).map(number => (
+            <button key={number} type="button" aria-label={`Page ${number}`}
+              aria-current={number === page ? 'page' : undefined} onClick={() => onPageChange(number)}>{number}</button>
+          ))}
+          <button type="button" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>Next</button>
+        </nav>
+      )}
     </>
   )
 }

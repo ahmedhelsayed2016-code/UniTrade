@@ -3,7 +3,6 @@ import express from "express";
 import {
     register,
     login,
-    adminLogin,
     logout,
     getProfile,
     updateProfile,
@@ -56,7 +55,6 @@ router.post(
     login
 );
 
-router.post("/admin/login", readLoginBody, authRateLimit(30, 5), adminLogin);
 router.post("/demo/enter", requireAccount, requireAdmin, readLoginBody, enterDemo);
 router.post("/demo/exit", exitDemo);
 

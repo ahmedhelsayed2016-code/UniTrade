@@ -1,6 +1,6 @@
 import * as service from "../services/authService.js";
 
-import { adminProfile, loginAdmin, adminSessionAge } from "../services/adminService.js";
+import { adminProfile, adminSessionAge } from "../services/adminService.js";
 
 export const cookieOptions = {
     httpOnly: true,
@@ -19,24 +19,18 @@ export async function register(req, res) {
 }
 
 export async function login(req, res) {
-    const { token, student } =
+    const { token, ...account } =
         await service.login(req.body);
 
     res.cookie("token", token, {
         ...cookieOptions,
-        maxAge: service.sessionAge
+        maxAge: account.admin ? adminSessionAge : service.sessionAge
     });
 
     res.status(200).json({
         message: "Login successful",
-        student
+        ...account
     });
-}
-
-export async function adminLogin(req, res) {
-    const { token, admin } = await loginAdmin(req.body);
-    res.cookie("token", token, { ...cookieOptions, maxAge: adminSessionAge });
-    res.json({ admin });
 }
 
 export function logout(req, res) {

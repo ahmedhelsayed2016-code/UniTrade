@@ -34,7 +34,7 @@
 }
 
 .market-account { justify-content: end; }
-.market-page a { color: inherit; text-decoration: none; }
+.market-page a:where(:not(.listing-button)) { color: inherit; text-decoration: none; }
 .market-page button { font: inherit; cursor: pointer; }
 .market-page button:disabled { cursor: default; }
 

@@ -134,15 +134,16 @@ function AppRoutes() {
     setUser(data.student)
   }
 
-  async function login({ email, password }, adminLogin = false) {
+  async function login({ email, password }) {
     setAuthError('')
 
-    const { data } = await api.post(adminLogin ? '/admin/login' : '/login', {
+    const { data } = await api.post('/login', {
       email,
       password
     })
 
-    setUser(data.admin ?? data.student)
+    const account = data.admin ?? data.student
+    setUser(account)
 
     notifyAuthChange()
 
@@ -152,7 +153,7 @@ function AppRoutes() {
       typeof from === 'string' &&
       /^\/(sell|my-listings|requests|moderator|profile|cart|favorites|products\/[a-f0-9]{24}(\/edit)?)$/i.test(from)
 
-    const destination = adminLogin ? '/admin' : (safe ? from : '/profile')
+    const destination = account.role === 'admin' ? '/admin' : (safe ? from : '/profile')
     navigate(destination, {
       replace: true
     })
@@ -171,7 +172,7 @@ function AppRoutes() {
 
       notifyAuthChange()
 
-      navigate(user?.accountType === 'admin' || demo ? '/admin/login' : '/login', {
+      navigate('/login', {
         replace: true
       })
 
@@ -212,7 +213,7 @@ function AppRoutes() {
     if (!user) {
       return (
         <Navigate
-          to={access === 'admin' ? '/admin/login' : '/login'}
+          to="/login"
           replace
           state={{ from: location.pathname }}
         />
@@ -282,13 +283,10 @@ function AppRoutes() {
           element={
             checkingSession
               ? null
-              : demo ? <Navigate to={demoHome} replace /> : <Login onLogin={login} />
+              : user?.role === 'admin' ? <Navigate to="/admin" replace />
+                : demo ? <Navigate to={demoHome} replace /> : <Login onLogin={login} />
           }
         />
-
-        <Route path="/admin/login" element={checkingSession ? null :
-          user?.accountType === 'admin' ? <Navigate to="/admin" replace /> : demo ? <Navigate to={demoHome} replace /> :
-          <Login administrator onLogin={fields => login(fields, true)} />} />
 
         <Route path="/admin" element={protectedPage(
           <AdminLayout account={user} onLogout={logout} loggingOut={loggingOut} onDemo={switchDemo}

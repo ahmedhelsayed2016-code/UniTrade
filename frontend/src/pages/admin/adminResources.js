@@ -23,19 +23,20 @@ const price = value => new Intl.NumberFormat('en-EG', { style: 'currency', curre
 const sort = select('sort', 'Sort', ['newest', 'oldest'])
 const priceSort = select('sort', 'Sort', ['newest', 'oldest', 'price-asc', 'price-desc'])
 export const passwordField = { name: 'password', label: 'New password', type: 'password', minLength: 8 }
+const initialPassword = { ...passwordField, label: 'Password', createOnly: true }
 
 export const resources = {
   admins: {
     label: 'Administrators', path: 'administrators', list: api.listAdmins, get: api.getAdmin,
-    create: api.createAdmin, update: api.updateAdmin, remove: api.deleteAdmin, reset: api.resetAdminPassword,
-    fields: identity, filters: [status, sort], columns: accountColumns
+    create: api.createAdmin, update: api.updateAdmin, remove: api.deleteAdmin,
+    fields: [...identity, initialPassword], filters: [status, sort], columns: accountColumns
   },
   students: {
     label: 'Users', path: 'users', list: api.listUsers, get: api.getUser,
-    create: api.createUser, update: api.updateUser, remove: api.deleteUser, reset: api.resetUserPassword,
+    create: api.createUser, update: api.updateUser, remove: api.deleteUser,
     fields: [...identity, university, { name: 'otherUniversity', label: 'Other university', when: ['university', 'other'] },
       { name: 'major', label: 'Major', maxLength: 120 }, { name: 'birthDate', label: 'Birth date', type: 'date' },
-      select('gender', 'Gender', ['Male', 'Female']), role],
+      select('gender', 'Gender', ['Male', 'Female']), role, initialPassword],
     filters: [role, { name: 'university', label: 'University' }, status, sort], columns: accountColumns
   },
   products: {

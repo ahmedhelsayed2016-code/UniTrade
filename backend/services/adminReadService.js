@@ -15,9 +15,9 @@ const ref = (path, select) => ({ path, select });
 
 export const resources = {
     admins: { model: Admin, select: identity, search: people, filters: ["status"],
-        actions: ["create", "edit", "suspend", "reactivate", "resetPassword", "delete"] },
+        actions: ["create", "edit", "suspend", "reactivate", "delete"] },
     users: { model: Student, select: identity + " birthDate university otherUniversity major gender photoUrl",
-        search: people, filters: ["role", "university", "status"], actions: ["create", "edit", "suspend", "reactivate", "resetPassword", "archive"] },
+        search: people, filters: ["role", "university", "status"], actions: ["create", "edit", "suspend", "reactivate", "archive"] },
     products: { model: Product, select: "title description price category condition imageUrl seller status createdAt updatedAt",
         search: ["title", "description"], filters: ["category", "condition", "seller", "status"], refs: [ref("seller", name)],
         actions: ["create", "edit", "approve", "reject", "remove"] },

@@ -27,7 +27,6 @@ for (const resource of ["admins", "users"]) {
     const path = "/" + resource;
     router.post(path, json, controller.create(resource));
     router.patch(path + "/:id", json, controller.update(resource, "edit"));
-    router.patch(path + "/:id/password", json, controller.update(resource, "password"));
     router.delete(path + "/:id", controller.update(resource, "delete"));
 }
 router.post("/products", listingBody, controller.createProduct);

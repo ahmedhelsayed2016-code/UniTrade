@@ -62,13 +62,14 @@ test("typed sessions isolate administrator and student documents sharing an ID",
         return fetch(origin + path, { method, headers: { cookie, "content-type": "application/json" },
             body: body && JSON.stringify(body), redirect: "manual" });
     }
-    const login = (path, email) => request(path, "", "POST", { email, password });
+    const login = (email, enteredPassword = password) => request("auth/login", "", "POST", { email, password: enteredPassword });
     const cookieOf = response => response.headers.get("set-cookie").split(";")[0];
     assert.equal((await request("admin/session")).status, 401);
-    assert.equal((await login("auth/login", admin.email)).status, 401);
-    assert.equal((await login("auth/admin/login", student.email)).status, 401);
-    const response = await login("auth/admin/login", admin.email);
+    assert.equal((await login(admin.email, "incorrect")).status, 401);
+    assert.equal((await request("auth/admin/login", "", "POST", { email: admin.email, password })).status, 404);
+    const response = await login(admin.email);
     assert.equal(response.status, 200);
+    assert.equal((await response.json()).admin.role, "admin");
     assert.match(response.headers.get("set-cookie"), /HttpOnly/);
     const cookie = cookieOf(response);
     const restored = await (await request("auth/me", cookie)).json();
@@ -95,7 +96,7 @@ test("typed sessions isolate administrator and student documents sharing an ID",
         const both = demoCookie + "; " + returnCookie.split(";")[0];
         assert.equal((await (await request("auth/me", demoCookie)).json()).student.role, role);
         assert.equal((await request("admin/session", both)).status, 403);
-        assert.equal((await request("auth/admin/login", demoCookie, "POST", { email: admin.email, password })).status, 403);
+        assert.equal((await request("auth/login", demoCookie, "POST", { email: admin.email, password })).status, 403);
         assert.equal((await request("products", demoCookie, "POST", {})).status, 403);
         assert.equal((await request("community/moderation/products/" + admin.id, demoCookie, "PATCH", { action: "remove" })).status, 403);
         assert.equal((await request("community/moderation", demoCookie)).status, role === "moderator" ? 200 : 403);
@@ -116,7 +117,7 @@ test("typed sessions isolate administrator and student documents sharing an ID",
     const signed = claims => "token=" + jwt.sign({ id: student._id, ...claims }, secret);
     for (const role of ["student", "moderator"]) {
         student.role = role;
-        const normal = await login("auth/login", student.email);
+        const normal = await login(student.email);
         assert.equal(normal.status, 200);
         for (const identity of [cookieOf(normal), signed({})]) {
             assert.equal((await request("admin/session", identity)).status, 403);
@@ -127,7 +128,7 @@ test("typed sessions isolate administrator and student documents sharing an ID",
     assert.equal((await request("admin/session", signed({ accountType: "unknown" }))).status, 401);
     admin.suspended = true;
     assert.equal((await request("admin/session", cookie)).status, 401);
-    assert.equal((await login("auth/admin/login", admin.email)).status, 403);
+    assert.equal((await login(admin.email)).status, 403);
     admin.suspended = false;
     admin.sessionVersion++;
     assert.equal((await request("auth/me", cookie)).status, 401);

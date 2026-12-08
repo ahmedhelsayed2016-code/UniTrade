@@ -17,6 +17,7 @@ import Review, { sellerRatingSummaries } from "../models/Review.js";
 import adminRoutes from "../routes/adminRoutes.js";
 import authRoutes from "../routes/authRoutes.js";
 import { errorHandler } from "../middleware/errorHandler.js";
+import { notFound } from "../middleware/notFound.js";
 import { resources } from "../services/adminReadService.js";
 import { listOptions } from "../validators/adminValidation.js";
 
@@ -50,6 +51,7 @@ test("admin management HTTP workflows on a disposable loopback replica database"
     app.use(cookieParser());
     app.use("/api/admin", adminRoutes);
     app.use("/api/auth", authRoutes);
+    app.use("/api", notFound);
     app.use(errorHandler);
     const server = await new Promise(resolve => {
         const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
@@ -69,12 +71,13 @@ test("admin management HTTP workflows on a disposable loopback replica database"
     await api("DELETE", "admin/admins/" + root.id, undefined, 409);
     await api("PATCH", "admin/admins/" + root.id, { suspended: true }, 409);
     await api("POST", "admin/admins", sampleAdmin, 409);
-    await api("PATCH", "admin/admins/" + root.id + "/password", { password }, 403);
+    await api("PATCH", "admin/admins/" + root.id + "/password", { password }, 404);
     await api("PATCH", "admin/settings", { firstName: "Updated" });
     assert.equal((await Admin.findById(root.id)).firstName, "Updated");
     const newPassword = randomBytes(18).toString("hex");
-    await api("PATCH", "admin/admins/" + second._id + "/password", { password: newPassword });
-    assert.ok(await (await Admin.findById(second._id).select("+password")).matchPassword(newPassword));
+    await api("PATCH", "admin/admins/" + second._id + "/password", { password: newPassword }, 404);
+    await api("PATCH", "admin/admins/" + second._id, { password: newPassword }, 400);
+    assert.ok(await (await Admin.findById(second._id).select("+password")).matchPassword(password));
     const pupil = { firstName: "Campus", lastName: "Tester", username: "pupil", email: "pupil@example.test",
         university: "campus", major: "Science", birthDate: "2000-01-01", gender: "Male", password };
     const student = await api("POST", "admin/users", pupil, 201);
@@ -87,8 +90,8 @@ test("admin management HTTP workflows on a disposable loopback replica database"
     await api("PATCH", "admin/users/" + student._id, { role: "moderator", university: "new" });
     await api("GET", "auth/me", undefined, 401, legacy);
     await api("GET", "admin/reports", undefined, 403, signed(student._id, { sessionVersion: 1 }));
-    await api("PATCH", "admin/users/" + student._id + "/password", { password: newPassword });
-    assert.ok(await (await Student.findById(student._id).select("+password")).matchPassword(newPassword));
+    await api("PATCH", "admin/users/" + student._id + "/password", { password: newPassword }, 404);
+    assert.ok(await (await Student.findById(student._id).select("+password")).matchPassword(password));
     const found = await api("GET", "admin/users?role=moderator&university=new&search=camp&limit=1");
     assert.equal(found.total, 1);
     assert.equal(found.items[0]._id, student._id);
@@ -168,24 +171,24 @@ test("admin management HTTP workflows on a disposable loopback replica database"
     await api("DELETE", "admin/reviews/" + review.id, undefined, 204);
     assert.equal((await sellerRatingSummaries([student._id])).size, 0);
     await api("DELETE", "admin/users/" + student._id, undefined, 204);
-    await api("GET", "auth/me", undefined, 401, signed(student._id, { sessionVersion: 2 }));
-    await api("POST", "auth/login", { email: pupil.email, password: newPassword }, 401, "");
+    await api("GET", "auth/me", undefined, 401, signed(student._id, { sessionVersion: 1 }));
+    await api("POST", "auth/login", { email: pupil.email, password }, 401, "");
     await api("PATCH", userPath, { suspended: false, role: "student" });
     await api("GET", "auth/me", undefined, 401, legacy);
-    await api("POST", "auth/login", { email: pupil.email, password: newPassword }, 200, "");
+    await api("POST", "auth/login", { email: pupil.email, password }, 200, "");
     assert.equal((await api("GET", "admin/requests/" + exchange.id)).seller._id, student._id);
     assert.equal((await api("GET", "admin/stats")).requests.completedPurchases, 1);
     assert.deepEqual((await api("GET", "admin/collections")).map(c => c.name).sort(),
         ["admins", "students", "products", "purchaserequests", "reviews", "reports"].sort());
     await api("PATCH", "admin/admins/" + second._id, { suspended: true });
-    await api("GET", "admin/stats", undefined, 401, signed(second._id, { accountType: "admin", sessionVersion: 1 }));
+    await api("GET", "admin/stats", undefined, 401, signed(second._id, { accountType: "admin", sessionVersion: 0 }));
     await api("PATCH", "admin/admins/" + second._id, { suspended: false });
-    const secondCookie = signed(second._id, { accountType: "admin", sessionVersion: 3 });
+    const secondCookie = signed(second._id, { accountType: "admin", sessionVersion: 2 });
     await api("PATCH", "admin/settings/password", { currentPassword: "incorrect", password }, 403, secondCookie);
-    await api("PATCH", "admin/settings/password", { currentPassword: newPassword, password }, 200, secondCookie);
+    await api("PATCH", "admin/settings/password", { currentPassword: password, password: newPassword }, 200, secondCookie);
     await api("GET", "admin/session", undefined, 401, secondCookie);
-    assert.ok(await (await Admin.findById(second._id).select("+password")).matchPassword(password));
-    const renewed = signed(second._id, { accountType: "admin", sessionVersion: 4 });
+    assert.ok(await (await Admin.findById(second._id).select("+password")).matchPassword(newPassword));
+    const renewed = signed(second._id, { accountType: "admin", sessionVersion: 3 });
     const results = await Promise.all([ [root.id, renewed], [second._id, adminCookie] ].map(([target, cookie]) =>
         fetch("http://127.0.0.1:" + server.address().port + "/api/admin/admins/" + target, { method: "DELETE", headers: { cookie } })));
     assert.deepEqual(results.map(res => res.status).sort(), [204, 401].sort());

@@ -5,8 +5,6 @@ import SearchBar from '../components/SearchBar.jsx'
 import ProductResults from '../components/ProductResults.jsx'
 import './Marketplace.css'
 
-const marketplaceParams = ['category', 'condition', 'minPrice', 'maxPrice', 'sort']
-
 export default function Marketplace() {
   const [searchParams, setSearchParams] = useSearchParams()
   const search = (searchParams.get('search') || '').trim()
@@ -17,13 +15,16 @@ export default function Marketplace() {
     maxPrice: searchParams.get('maxPrice') || '',
   }
   const sort = searchParams.get('sort') || 'newest'
+  const requestedPage = Number(searchParams.get('page'))
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
   const query = new URLSearchParams(
-    [...searchParams].filter(([name]) => marketplaceParams.includes(name))
+    Object.entries({ ...filters, search, sort }).filter(([, value]) => value)
   ).toString()
   const hasFilters = Object.values(filters).some(Boolean)
 
   function updateParams(changes, options) {
     const next = new URLSearchParams(searchParams)
+    if (!Object.hasOwn(changes, 'page')) next.delete('page')
     for (const [name, value] of Object.entries(changes)) {
       if (value) next.set(name, value)
       else next.delete(name)
@@ -64,7 +65,9 @@ export default function Marketplace() {
           </div>
           <FilterSidebar filters={filters} onApply={updateParams} />
           <section className="marketplace-results" aria-label="Product results">
-            <ProductResults key={query} query={query} search={search} emptyMessage={search || hasFilters
+            <ProductResults key={`${query}&page=${page}`} query={query} page={page}
+              onPageChange={nextPage => updateParams({ page: nextPage > 1 ? nextPage : '' })}
+              emptyMessage={search || hasFilters
               ? 'No listings match your search or filters.'
               : 'No products are available yet.'} />
           </section>

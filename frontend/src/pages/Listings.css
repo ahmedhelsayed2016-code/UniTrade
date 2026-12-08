@@ -184,7 +184,9 @@
 }
 
 .listing-button:disabled {
-  opacity: 0.5;
+  border-color: var(--field-border);
+  background: var(--mint);
+  color: var(--slate-text);
   cursor: not-allowed;
 }
 

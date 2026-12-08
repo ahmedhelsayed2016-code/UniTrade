@@ -4,7 +4,7 @@ import { AdminConfirmDialog, AdminEmpty, AdminLoading, AdminPagination, AdminSea
 import AdminRecordForm from '../../components/admin/AdminRecordForm'
 import { apiMessage } from '../../services/authForm'
 import { cancelRequest, moderateProduct, resolveReport } from '../../services/adminService'
-import { passwordField, resources } from './adminResources'
+import { resources } from './adminResources'
 
 const base = '/admin/'
 const labels = {
@@ -137,8 +137,7 @@ export default function AdminManagement({ collection, explorer = false }) {
     if (editor === 'create') {
       const created = await config.create(body)
       pick(created._id)
-    } else if (editor === 'password') await config.reset(row._id, body.password)
-    else await config.update(row._id, body)
+    } else await config.update(row._id, body)
     setFeedback({ text: 'Changes saved.' })
     setEditor('')
     refresh()
@@ -184,7 +183,7 @@ export default function AdminManagement({ collection, explorer = false }) {
       </>}
     </section>
     {editor === 'create' && <section className="admin-panel"><h2>Create record</h2>
-      <AdminRecordForm key="create" fields={config.reset ? [...config.fields, { ...passwordField, label: 'Password' }] : config.fields}
+      <AdminRecordForm key="create" fields={config.fields}
         onSave={save} onCancel={() => setEditor('')} />
     </section>}
     {record && editor !== 'create' && <section className="admin-panel">
@@ -195,12 +194,11 @@ export default function AdminManagement({ collection, explorer = false }) {
         <div className="admin-actions">
           {self && <Link to="/admin/settings">Manage my account</Link>}
           {canEdit && <button className="admin-button" onClick={() => setEditor('edit')}>Edit</button>}
-          {config.reset && !self && <button className="admin-button" onClick={() => setEditor('password')}>Reset password</button>}
           {recordActions(collection, row, account, config).map(([label, action]) => (
             <button className="admin-button" key={label} onClick={() => setConfirm({ label, action })}>{label}</button>
           ))}
         </div>
-        {editor && <AdminRecordForm key={editor + record} fields={editor === 'password' ? [passwordField] : config.fields}
+        {editor && <AdminRecordForm key={editor + record} fields={config.fields}
           initial={row} editing onSave={save} onCancel={() => setEditor('')} />}
         {collection === 'students' && <nav className="admin-actions" aria-label="Related records">
           {relatedLists.map(([type, filter]) => <Link key={type} to={recordPath(type, explorer) + '?' + filter + '=' + row._id}>{resources[type].label}</Link>)}

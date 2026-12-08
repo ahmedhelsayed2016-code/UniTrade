@@ -59,7 +59,10 @@ export async function createAccount(kind, body, actor) {
 export async function changeAccount(kind, id, body, actor, operation, selfService = false) {
     const isAdmin = kind === "admins";
     if (operation === "password") {
-        checkInput(body, selfService ? ["password", "currentPassword"] : ["password"]);
+        if (!selfService || !isAdmin || !actor._id.equals(id)) {
+            throw new HttpError(403, "Change your own password in Settings.");
+        }
+        checkInput(body, ["password", "currentPassword"]);
         if (typeof body.password !== "string") throw new HttpError(400, "Enter a new password.");
     } else if (operation === "edit") {
         checkInput(body, selfService ? names : isAdmin ? adminFields : studentFields);
@@ -67,11 +70,10 @@ export async function changeAccount(kind, id, body, actor, operation, selfServic
     const model = isAdmin ? Admin : Student;
     async function change(session) {
         const query = model.findById(id).session(session);
-        if (selfService && operation === "password") query.select("+password");
+        if (operation === "password") query.select("+password");
         const account = await query;
         if (!account) throw new HttpError(404, "Account not found.");
-        if (isAdmin && operation === "password" && account._id.equals(actor._id)) {
-            if (!selfService) throw new HttpError(403, "Change your own password in Settings.");
+        if (operation === "password") {
             const current = body.currentPassword;
             if (typeof current !== "string" || !current || bcrypt.truncates(current) || !await account.matchPassword(current)) {
                 throw new HttpError(403, "Current password is incorrect.");

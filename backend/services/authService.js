@@ -1,4 +1,5 @@
 import Student from "../models/Student.js";
+import Admin from "../models/Admin.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -14,6 +15,7 @@ import {
 } from "./imageService.js";
 
 import { HttpError } from "./httpError.js";
+import { adminProfile, signAdminSession } from "./adminService.js";
 
 export const sessionAge = 24 * 60 * 60 * 1000;
 
@@ -140,6 +142,17 @@ export async function login(body) {
             401,
             "Invalid email or password."
         );
+    }
+
+    const admin = await Admin
+        .findOne({ email: normalizedEmail })
+        .select("+password");
+
+    if (admin && await admin.matchPassword(password)) {
+        if (admin.suspended) {
+            throw new HttpError(403, "Your administrator account is suspended.");
+        }
+        return { token: signAdminSession(admin), admin: adminProfile(admin) };
     }
 
     const student = await Student

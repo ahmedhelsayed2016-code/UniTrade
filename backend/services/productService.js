@@ -185,18 +185,13 @@ export const listProducts = async ({ query }) => {
         throw new HttpError(400, "Invalid sort option.");
     }
 
-    const rawLimit = query.limit;
-
-    const limit =
-        rawLimit === undefined ? 0 : Number(rawLimit);
+    const { limit: rawLimit = "10", page: rawPage = "1" } = query;
+    const limit = Number(rawLimit);
 
     if (
-        rawLimit !== undefined &&
-        (
-            typeof rawLimit !== "string" ||
-            !Number.isSafeInteger(limit) ||
-            limit < 1
-        )
+        typeof rawLimit !== "string" ||
+        !Number.isSafeInteger(limit) ||
+        limit < 1
     ) {
         throw new HttpError(
             400,
@@ -204,16 +199,21 @@ export const listProducts = async ({ query }) => {
         );
     }
 
-    const products = await Product
-        .find(filter)
-        .sort(sortOptions[sort])
-        .limit(limit)
-        .populate("seller", "firstName lastName");
+    const page = Number(rawPage);
+    const offset = (page - 1) * limit;
+    if (typeof rawPage !== "string" || !Number.isSafeInteger(page) ||
+        page < 1 || !Number.isSafeInteger(offset)) {
+        throw new HttpError(400, "Page must be a positive whole number within range.");
+    }
 
-    const total =
-        limit && products.length === limit
-            ? await Product.countDocuments(filter)
-            : products.length;
+    const [products, total] = await Promise.all([
+        Product.find(filter)
+            .sort({ ...sortOptions[sort], _id: 1 })
+            .skip(offset)
+            .limit(limit)
+            .populate("seller", "firstName lastName"),
+        Product.countDocuments(filter)
+    ]);
 
     const sellerIds = products
         .filter(product => product.seller)

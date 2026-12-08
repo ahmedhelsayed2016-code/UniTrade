@@ -117,6 +117,27 @@
 .marketplace-count { margin-bottom: 14px; }
 .marketplace-message { padding: 24px; background: var(--surface); }
 
+.marketplace-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.marketplace-pagination button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--action);
+}
+
+.marketplace-pagination button:hover:enabled:not([aria-current="page"]) { background: var(--mint); }
+.marketplace-pagination button[aria-current="page"] { background: var(--action); color: var(--surface); font-weight: 700; }
+.marketplace-pagination button:disabled { color: var(--slate-text); opacity: 1; }
+
 @media (max-width: 760px) {
   .marketplace-layout {
     grid-template-columns: minmax(0, 1fr);
