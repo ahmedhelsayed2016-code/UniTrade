@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import FilterSidebar from '../components/FilterSidebar.jsx'
 import SearchBar from '../components/SearchBar.jsx'
@@ -38,9 +38,13 @@ export default function Marketplace() {
   return (
     <div className="market-page marketplace">
       <header className="market-header">
-        <div className="market-width marketplace-brandbar">
+        <nav className="market-width marketplace-brandbar" aria-label="Main navigation">
           <Brand className="market-brand" />
-        </div>
+          <div className="marketplace-nav">
+            <Link to="/">Home</Link>
+            <Link to="/marketplace" aria-current="page">Marketplace</Link>
+          </div>
+        </nav>
       </header>
       <main className="market-width market-main">
         <h1 className="marketplace-title">Marketplace</h1>
