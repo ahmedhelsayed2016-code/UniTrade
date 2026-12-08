@@ -199,7 +199,7 @@ function ProductDetails({ id, user }) {
                 <p>{product.seller ? `${product.seller.firstName} ${product.seller.lastName}` : 'Unknown seller'}</p>
                 {product.seller?._id && <SellerRating key={product.seller._id} sellerId={product.seller._id} />}
               </div>
-              {isOwner ? <div className="listing-actions"><Link className="listing-button" to={`/products/${id}/edit`}>Edit listing</Link></div> : <div className="listing-actions">
+              {user?.accountType === 'demo' ? <p>Listing actions are disabled in Demo Mode.</p> : isOwner ? <div className="listing-actions"><Link className="listing-button" to={`/products/${id}/edit`}>Edit listing</Link></div> : <div className="listing-actions">
                 <button className="listing-button" disabled={busy} onClick={buyNow}>Buy Now</button>
                 <button className="listing-button listing-secondary" disabled={busy} onClick={() => openForm('contact')}>Contact Seller</button>
                 <button className="listing-button listing-secondary" disabled={busy} onClick={() => runCommerceAction(addToCart, 'Product added to your cart.')}>Add to Cart</button>

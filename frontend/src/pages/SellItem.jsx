@@ -3,7 +3,7 @@ import Brand from '../components/Brand.jsx'
 import ProductForm from '../components/ProductForm.jsx'
 import { createProduct } from '../services/productService.js'
 
-export default function SellItem() {
+export default function SellItem({ readOnly = false }) {
 
   const navigate = useNavigate()
 
@@ -39,6 +39,7 @@ export default function SellItem() {
         </p>
 
         <ProductForm
+          readOnly={readOnly}
           onSubmit={handleCreate}
           buttonText="Publish listing"
         />

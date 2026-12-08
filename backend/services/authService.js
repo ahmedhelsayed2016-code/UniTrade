@@ -1,7 +1,6 @@
 import Student from "../models/Student.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import mongoose from "mongoose";
 
 import {
     registrationData,
@@ -18,7 +17,7 @@ import { HttpError } from "./httpError.js";
 
 export const sessionAge = 24 * 60 * 60 * 1000;
 
-function studentProfile(student) {
+export function studentProfile(student) {
     return {
         id: student._id,
         firstName: student.firstName,
@@ -148,7 +147,7 @@ export async function login(body) {
         .select("+password");
 
     if (
-        !student ||
+        !student || student.suspended ||
         !(await student.matchPassword(password))
     ) {
         throw new HttpError(
@@ -158,7 +157,7 @@ export async function login(body) {
     }
 
     const token = jwt.sign(
-        { id: student._id },
+        { id: student._id, accountType: "student", sessionVersion: student.sessionVersion },
         process.env.JWT_SECRET,
         {
             algorithm: "HS256",
@@ -170,51 +169,6 @@ export async function login(body) {
         token,
         student: studentProfile(student)
     };
-}
-
-export async function getProfile(token) {
-    if (!token) {
-        throw new HttpError(
-            401,
-            "Sign in to view your profile."
-        );
-    }
-
-    let session;
-
-    try {
-        session = jwt.verify(
-            token,
-            process.env.JWT_SECRET,
-            { algorithms: ["HS256"] }
-        );
-
-    } catch (error) {
-        throw new HttpError(
-            401,
-            error.name === "TokenExpiredError"
-                ? "Your session has expired. Please sign in again."
-                : "Your session is invalid. Please sign in again."
-        );
-    }
-
-    if (!mongoose.isObjectIdOrHexString(session?.id)) {
-        throw new HttpError(
-            401,
-            "Your session is invalid."
-        );
-    }
-
-    const student = await Student.findById(session.id);
-
-    if (!student) {
-        throw new HttpError(
-            401,
-            "Your account is no longer available."
-        );
-    }
-
-    return studentProfile(student);
 }
 
 export async function updateProfile(studentId, body) {

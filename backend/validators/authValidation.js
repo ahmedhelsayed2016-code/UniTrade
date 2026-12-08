@@ -193,6 +193,36 @@ export async function profileData(body = {}) {
     };
 }
 
+export function birthAndGender(birthDate, gender) {
+    const date =
+        typeof birthDate === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(birthDate)
+            ? new Date(birthDate)
+            : null;
+
+    if (
+        !date ||
+        Number.isNaN(date.valueOf()) ||
+        date.toISOString().slice(0, 10) !== birthDate ||
+        birthDate.startsWith("0000-") ||
+        birthDate > new Date().toISOString().slice(0, 10)
+    ) {
+        throw new HttpError(
+            400,
+            "Enter a valid birth date that is not in the future."
+        );
+    }
+
+    if (!["Male", "Female"].includes(gender)) {
+        throw new HttpError(
+            400,
+            "Select a gender from the list."
+        );
+    }
+
+    return { birthDate: date, gender };
+}
+
 export async function registrationData(body = {}) {
     body = body ?? {};
 
@@ -226,37 +256,11 @@ export async function registrationData(body = {}) {
         );
     }
 
-    const date =
-        typeof birthDate === "string" &&
-        /^\d{4}-\d{2}-\d{2}$/.test(birthDate)
-            ? new Date(birthDate)
-            : null;
-
-    if (
-        !date ||
-        Number.isNaN(date.valueOf()) ||
-        date.toISOString().slice(0, 10) !== birthDate ||
-        birthDate.startsWith("0000-") ||
-        birthDate > new Date().toISOString().slice(0, 10)
-    ) {
-        throw new HttpError(
-            400,
-            "Enter a valid birth date that is not in the future."
-        );
-    }
-
-    if (!["Male", "Female"].includes(gender)) {
-        throw new HttpError(
-            400,
-            "Select a gender from the list."
-        );
-    }
-
+    const demographics = birthAndGender(birthDate, gender);
     return {
         ...await profileData(body),
         email: normalizedEmail,
         password,
-        birthDate: date,
-        gender
+        ...demographics
     };
 }

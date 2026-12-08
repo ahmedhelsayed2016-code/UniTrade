@@ -88,6 +88,9 @@ const studentSchema = new mongoose.Schema({
         required: true
     },
 
+    suspended: { type: Boolean, default: false },
+    sessionVersion: { type: Number, default: 0, min: 0 },
+
     cart: [{
         type: objectId,
         ref: "Product"

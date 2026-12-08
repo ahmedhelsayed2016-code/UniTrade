@@ -4,7 +4,7 @@ import Brand from '../components/Brand.jsx'
 import { getFavorites, removeFromFavorites, addToCart } from '../services/commerceService.js'
 import { apiMessage } from '../services/authForm.js'
 
-export default function Favorites() {
+export default function Favorites({ readOnly = false }) {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState('')
@@ -92,10 +92,10 @@ export default function Favorites() {
                 <p className={`listing-status status-${product.status}`}>{product.status}</p>
               </div>
               <div className="listing-row-actions">
-                <button className="listing-button" disabled={Boolean(busyId) || product.status !== 'available'} onClick={() => handleAddToCart(product)}>
+                <button className="listing-button" disabled={readOnly || Boolean(busyId) || product.status !== 'available'} onClick={() => handleAddToCart(product)}>
                   Add to cart
                 </button>
-                <button className="listing-button listing-danger" disabled={Boolean(busyId)} onClick={() => handleRemove(product._id)}>Remove favorite</button>
+                <button className="listing-button listing-danger" disabled={readOnly || Boolean(busyId)} onClick={() => handleRemove(product._id)}>Remove favorite</button>
               </div>
             </article>
           ))}

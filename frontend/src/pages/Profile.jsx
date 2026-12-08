@@ -114,7 +114,7 @@ export default function Profile({ user, onLogout, onSave }) {
           </div>
           {user
             ? <div className="profile-menu">
-              {!editing && <button className="profile-secondary" type="button" onClick={() => { setMessage(''); setEditing(true) }}>Edit profile</button>}
+              {!editing && user.accountType !== 'demo' && <button className="profile-secondary" type="button" onClick={() => { setMessage(''); setEditing(true) }}>Edit profile</button>}
               <button className="profile-login" type="button" onClick={onLogout}>Log out</button>
             </div>
             : <Link className="profile-login" to="/login">Login</Link>}

@@ -23,11 +23,14 @@ import {
     noStore
 } from "../middleware/noStore.js";
 
+import { requireAccount } from "../middleware/requireAccount.js";
+
 const router = express.Router();
 
 router.use(noStore);
 
-router.use(requireStudent);
+router.use("/moderation", requireAccount, requireModerator);
+router.use(["/requests", "/reports"], requireStudent);
 
 router.post(
     "/requests",
@@ -56,19 +59,16 @@ router.post(
 
 router.get(
     "/moderation",
-    requireModerator,
     getModeration
 );
 
 router.patch(
     "/moderation/products/:id",
-    requireModerator,
     moderateProduct
 );
 
 router.patch(
     "/moderation/reports/:id",
-    requireModerator,
     moderateReport
 );
 
