@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import Product from "../models/Product.js";
 import Report from "../models/Report.js";
@@ -185,8 +186,24 @@ export const listProducts = async ({ query }) => {
         throw new HttpError(400, "Invalid sort option.");
     }
 
-    const rawLimit = query.limit;
+    const rawPage = query.page;
+    const page = rawPage === undefined ? 1 : Number(rawPage);
 
+    if (
+        rawPage !== undefined &&
+        (
+            typeof rawPage !== "string" ||
+            !Number.isSafeInteger(page) ||
+            page < 1
+        )
+    ) {
+        throw new HttpError(
+            400,
+            "Page must be a positive whole number."
+        );
+    }
+
+    const rawLimit = query.limit;
     const limit =
         rawLimit === undefined ? 0 : Number(rawLimit);
 
@@ -204,16 +221,45 @@ export const listProducts = async ({ query }) => {
         );
     }
 
-    const products = await Product
+    if (page > 1 && !limit) {
+        throw new HttpError(
+            400,
+            "A limit is required when requesting a page after the first page."
+        );
+    }
+
+    const skip = limit ? (page - 1) * limit : 0;
+
+    if (!Number.isSafeInteger(skip)) {
+        throw new HttpError(
+            400,
+            "Requested page is too large."
+        );
+    }
+
+    const sortDirection = Object.values(sortOptions[sort])[0];
+
+    const stableSort = {
+        ...sortOptions[sort],
+        _id: sortDirection
+    };
+
+    let productsQuery = Product
         .find(filter)
-        .sort(sortOptions[sort])
-        .limit(limit)
+        .sort(stableSort);
+
+    if (limit) {
+        productsQuery = productsQuery
+            .skip(skip)
+            .limit(limit);
+    }
+
+    const products = await productsQuery
         .populate("seller", "firstName lastName");
 
-    const total =
-        limit && products.length === limit
-            ? await Product.countDocuments(filter)
-            : products.length;
+    const total = limit
+        ? await Product.countDocuments(filter)
+        : products.length;
 
     const sellerIds = products
         .filter(product => product.seller)
