@@ -15,6 +15,9 @@ import {
     outboxPath
 } from "./config/mail.js";
 
+import Admin from "./models/Admin.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import { protectDemo } from "./middleware/demoSession.js";
 import Student from "./models/Student.js";
 import Product from "./models/Product.js";
 import PurchaseRequest from "./models/PurchaseRequest.js";
@@ -42,6 +45,8 @@ app.use(cors({
     credentials: true
 }));
 
+app.use("/api", protectDemo);
+app.use("/api/admin", adminRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use("/api/products", productRoutes);
@@ -89,6 +94,7 @@ if (!isCloudinaryConfigured()) {
 await connectDB();
 
 await Promise.all([
+    Admin.init(),
     Student.init(),
     Product.init(),
     PurchaseRequest.init(),

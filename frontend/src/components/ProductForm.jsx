@@ -19,6 +19,7 @@ const conditions = [
 export default function ProductForm({
   initialProduct = {},
   onSubmit,
+  readOnly = false,
   buttonText = 'Publish listing',
   editing = false
 }) {
@@ -69,6 +70,7 @@ export default function ProductForm({
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (readOnly) return
     if (saving) return
 
     setError('')
@@ -111,7 +113,7 @@ export default function ProductForm({
 
   return (
     <form className="listing-panel" onSubmit={handleSubmit}>
-      <fieldset className="listing-fields" disabled={saving}>
+      <fieldset className="listing-fields" disabled={saving || readOnly}>
         <div className="listing-form-grid">
           <div className="listing-upload-section">
             <label className="listing-image-preview">
@@ -230,7 +232,7 @@ export default function ProductForm({
           <Link className="listing-button listing-secondary" to="/my-listings">
             Cancel
           </Link>
-          <button className="listing-button" type="submit">
+          <button className="listing-button" type="submit" disabled={readOnly}>
             {saving ? 'Saving...' : buttonText}
           </button>
         </div>

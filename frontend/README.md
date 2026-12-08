@@ -8,6 +8,14 @@ Keep backend settings in your ignored `backend/.env` and use a test MongoDB data
 
 For inbox delivery, set `MAIL_MODE=smtp`, `SMTP_HOST`, `SMTP_PORT` (default `587`), `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM` in `backend/.env`. Set `FRONTEND_ORIGIN` to the browser URL if it differs from `http://localhost:5173`. Production requires a public HTTPS URL and an encrypted SMTP connection.
 
+## Administrator access
+
+In an interactive terminal in `backend`, run `node scripts/createAdmin.js "admin@example.com" "First" "Last" "campus-admin"` against the intended MongoDB replica set. The script prints a generated password once. Open `/#/admin/login` and sign in. Account and listing management use the same database and Cloudinary configuration as the marketplace.
+
+Use **Demo Mode** in the administrator header to open a read-only student or moderator preview. The demo shows public listings and sample private records. **Exit Demo** restores the original administrator session if it is still valid. The selected session is shared across tabs.
+
+From `backend`, run `node --test` for auth, demo and validation tests. To include management transactions, set `UNITRADE_TEST_REPLICA_PORT` to the port of a disposable loopback MongoDB replica set before running the suite.
+
 ## Check the main flows
 
 1. **Register and log in.** Create an account with a unique email and username and a password of at least 8 characters. Log in with those details. Try a mismatched password or future birth date to check the form messages.
