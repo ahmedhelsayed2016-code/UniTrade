@@ -66,23 +66,24 @@ export default function Home({ user, onLogout }) {
     <main className="market-width market-main">
       <section className="market-hero" aria-labelledby="market-heading">
         <div className="market-welcome">
-          {user && <p className="market-greeting">Welcome back, {user.firstName || user.username}.</p>}
-          <h1 id="market-heading">Buy and sell <span>on campus</span></h1>
-          <p>Secondhand textbooks, electronics, and university supplies for students.</p>
+          <div className="market-masthead">
+            <div>
+              {user && <p className="market-greeting">Welcome back, {user.firstName || user.username}.</p>}
+              <h1 id="market-heading">Buy and sell <span>on campus</span></h1>
+              <p>Secondhand textbooks, electronics, and university supplies for students.</p>
+            </div>
+            <div className="market-hero-actions">
+              <Link className="market-primary" to="/marketplace">Browse marketplace</Link>
+              {!user && <Link className="market-sell" to="/register">Create an account</Link>}
+              <Link className="market-sell market-post" to="/sell">+ Sell an item</Link>
+            </div>
+          </div>
           <SearchBar className="market-search" label="Search marketplace" placeholder="Search listings"
             onSearch={searchMarketplace} />
-          <div className="market-hero-actions">
-            <Link className="market-primary" to="/marketplace">Browse marketplace</Link>
-            {!user && <Link className="market-sell" to="/register">Create an account</Link>}
-            <Link className="market-sell" to="/sell">+ Sell an item</Link>
-          </div>
-        </div>
-        <div className="market-hero-media">
-          <img className="market-hero-image" src="/walnut-hero.webp" alt="Textbooks, headphones, and a canvas bag" fetchPriority="high" />
         </div>
       </section>
       <section className="market-section" id="market-categories" aria-labelledby="market-categories-title" tabIndex={-1}>
-        <h2 id="market-categories-title">Marketplace categories</h2>
+        <h2 className="market-category-heading" id="market-categories-title">Marketplace categories</h2>
         <ul className="market-grid market-categories">
           {categories.map(category => <li key={category.name}>
             <svg className="market-category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={category.icon} /></svg>
