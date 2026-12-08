@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 
 import {
   getModeration,
@@ -168,6 +166,8 @@ export default function ModeratorDashboard({ admin = false, readOnly = false }) 
   }
 
   function moderate(product, action) {
+    if (readOnly) return
+
     const messages = {
       reject: 'Are you sure you want to reject this listing?',
       remove: 'Are you sure you want to remove this listing?'
@@ -190,7 +190,7 @@ export default function ModeratorDashboard({ admin = false, readOnly = false }) 
   }
 
   function handleDismiss(reportId) {
-    if (!window.confirm('Dismiss this report?')) {
+    if (readOnly || !window.confirm('Dismiss this report?')) {
       return
     }
 
@@ -200,20 +200,6 @@ export default function ModeratorDashboard({ admin = false, readOnly = false }) 
   return (
     <div className="market-page">
 
-      <header className="market-header">
-        <nav className="market-width listing-nav">
-          <Brand className="market-brand" />
-
-          <Link to="/marketplace">
-            Marketplace
-          </Link>
-
-          {!readOnly && <Link to={admin ? '/admin' : '/profile'}>
-            {admin ? 'Administrator dashboard' : 'My Profile'}
-          </Link>}
-        </nav>
-      </header>
-
       <main className="listing-page moderator-page">
 
         <div className="listing-heading">
@@ -221,7 +207,9 @@ export default function ModeratorDashboard({ admin = false, readOnly = false }) 
             <h1>Moderator Dashboard</h1>
 
             <p className="listing-muted">
-              Manage listings and investigate reported products.
+              {admin
+                ? 'Review listings and reports as an administrator.'
+                : 'Manage listings and investigate reported products.'}
             </p>
           </div>
 

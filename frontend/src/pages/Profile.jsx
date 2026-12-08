@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import SellerRating from '../components/SellerRating.jsx'
 import PhotoUpload from '../components/PhotoUpload.jsx'
 import { apiMessage, photoError, universities } from '../services/authForm.js'
@@ -91,10 +90,6 @@ export default function Profile({ user, onLogout, onSave }) {
 
   return (
     <main className="register-page profile-page">
-      <div className="profile-navigation">
-        <Brand className="profile-brand" />
-        <Link to="/" className="profile-home"><span aria-hidden="true">←</span> Home</Link>
-      </div>
       <article className="register-card profile-card">
         <header className="profile-header">
           <span className="profile-avatar" aria-hidden="true">

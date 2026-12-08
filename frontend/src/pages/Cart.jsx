@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import SellerRating from '../components/SellerRating.jsx'
 import { getCart, removeFromCart } from '../services/commerceService.js'
 import { requestCartItems, contactCartSeller } from '../services/communityService.js'
@@ -94,12 +93,6 @@ export default function Cart({ readOnly = false }) {
 
   return (
     <div className="market-page">
-      <header className="market-header"><nav className="market-width listing-nav">
-        <Brand className="market-brand" />
-        <Link to="/marketplace">Marketplace</Link>
-        <Link to="/favorites">Favorites</Link>
-        <Link to="/requests">Requests</Link>
-      </nav></header>
 
       <main className="listing-page commerce-page cart-page">
         <div className="listing-heading">

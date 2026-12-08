@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import PhotoUpload from '../components/PhotoUpload.jsx'
 import { apiMessage, passwordError, photoError, readPhoto, universities } from '../services/authForm.js'
 import './Register.css'
@@ -78,7 +77,6 @@ export default function Register({ onRegister }) {
     <main className="register-page signup-page">
       <section className="register-card" aria-labelledby="register-heading">
         <header className="register-header">
-          <Brand className="account-brand" />
           <h1 id="register-heading">Create Account</h1>
           <p>Create an account to sign in and view your profile.</p>
         </header>

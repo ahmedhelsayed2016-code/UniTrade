@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import { getMyProducts, deleteProduct } from '../services/productService.js'
 import { apiMessage } from '../services/authForm.js'
 
@@ -14,7 +13,7 @@ const notes = {
   pending: 'Awaiting approval', rejected: 'Rejected. Edit and resubmit for approval.',
   reserved: 'Reserved for an accepted request.', sold: 'Exchange completed.'
 }
-export default function MyListings() {
+export default function MyListings({ readOnly = false }) {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -33,7 +32,7 @@ export default function MyListings() {
     return () => controller.abort()
   }, [])
   async function handleDelete(id) {
-    if (deletingId || !window.confirm('Remove this listing and cancel its pending requests?')) return
+    if (readOnly || deletingId || !window.confirm('Remove this listing and cancel its pending requests?')) return
     setError('')
     setDeletingId(id)
     try {
@@ -43,19 +42,19 @@ export default function MyListings() {
     finally { setDeletingId(null) }
   }
   return <div className="market-page">
-    <header className="market-header"><nav className="market-width listing-nav">
-      <Brand className="market-brand" /><Link to="/marketplace">Marketplace</Link><Link to="/requests">Requests</Link><Link to="/profile">My Profile</Link>
-    </nav></header>
     <main className="listing-page">
       <div className="listing-heading"><div><h1>My Listings</h1>
         {!loading && !error && <p className="listing-muted" aria-live="polite">{products.length} {products.length === 1 ? 'product' : 'products'}</p>}
-      </div><Link className="listing-button" to="/sell">+ Sell an Item</Link></div>
+      </div>{!readOnly && <Link className="listing-button" to="/sell">+ Sell an Item</Link>}</div>
       {loading && <p>Loading your listings...</p>}
       {error && <p className="listing-error" role="alert">{error}</p>}
-      {!loading && !error && !products.length && <div className="listing-panel listing-empty"><h2>No listings yet</h2><p>Publish your first product to get started.</p><Link className="listing-button" to="/sell">Create a listing</Link></div>}
+      {!loading && !error && !products.length && <div className="listing-panel listing-empty">
+        <h2>No listings yet</h2>
+        {!readOnly && <><p>Publish your first product to get started.</p><Link className="listing-button" to="/sell">Create a listing</Link></>}
+      </div>}
       <div className="listing-rows">
         {products.map(product => {
-          const editable = ['available', 'pending', 'rejected'].includes(product.status)
+          const editable = !readOnly && ['available', 'pending', 'rejected'].includes(product.status)
           return <article className="listing-row" key={product._id}>
             <ListingImage key={`${product._id}-${product.updatedAt}`} product={product} />
             <div className="listing-row-info"><h2>{product.title}</h2><strong>EGP {product.price.toLocaleString('en-EG')}</strong>

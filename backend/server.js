@@ -31,7 +31,6 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
-
 import { protectDemo } from "./middleware/demoSession.js";
 
 if (!process.env.JWT_SECRET) {

@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react'
 import {
-  Link,
   useParams,
   useNavigate
 } from 'react-router-dom'
 
-import Brand from '../components/Brand.jsx'
 import ProductForm from '../components/ProductForm.jsx'
 
 import {
@@ -69,19 +67,6 @@ function EditListing({ id }) {
   return (
     <div className="market-page">
 
-      <header className="market-header">
-
-        <nav className="market-width listing-nav">
-
-          <Brand className="market-brand" />
-
-          <Link to="/my-listings">
-            My Listings
-          </Link>
-
-        </nav>
-
-      </header>
 
       <main className="listing-page">
 

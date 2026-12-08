@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import SellerRating from '../components/SellerRating.jsx'
 import { getRequests, changeRequest, sendMessage } from '../services/communityService.js'
 import { getMyReviews, createReview } from '../services/reviewService.js'
@@ -184,9 +183,6 @@ export default function Requests({ user }) {
 
   return (
     <div className="market-page">
-      <header className="market-header"><nav className="market-width listing-nav">
-        <Brand className="market-brand" /><Link to="/marketplace">Marketplace</Link><Link to="/my-listings">My Listings</Link><Link to="/cart">My Cart</Link>
-      </nav></header>
       <main className="listing-page requests-page">
         <div className="listing-heading"><div><h1>Purchase Requests</h1><p className="listing-muted">Manage your purchases, sales, conversations and completed exchanges.</p></div>
           <button className="listing-button listing-secondary" disabled={busy || loading} onClick={() => run(async () => {})}>Refresh</button></div>

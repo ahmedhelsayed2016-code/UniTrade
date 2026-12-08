@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import Brand from '../components/Brand.jsx'
 import { apiMessage } from '../services/authForm.js'
 import './Register.css'
 import './Login.css'
@@ -56,7 +55,6 @@ export default function Login({ onLogin, administrator = false }) {
     <main className="register-page login-page">
       <section className="register-card login-card" aria-labelledby="login-heading">
         <header className="register-header">
-          <Brand className="account-brand" />
           <h1 id="login-heading">{administrator ? 'Administrator Login' : 'Login'}</h1>
           <p>{administrator ? 'Use your administrator email and password.' : 'Use the email and password you registered with.'}</p>
         </header>

@@ -9,6 +9,7 @@ import {
   useLocation
 } from 'react-router-dom'
 
+import Navbar from './components/Navbar.jsx'
 import AdminDashboard from './pages/admin/AdminDashboard.jsx'
 import AdminLayout from './components/admin/AdminLayout.jsx'
 import AdminManagement from './pages/admin/AdminManagement.jsx'
@@ -60,6 +61,7 @@ function AppRoutes() {
   const [demoBusy, setDemoBusy] = useState(false)
   const demo = user?.accountType === 'demo'
   const demoHome = user?.role === 'moderator' ? '/moderator' : '/'
+  const adminLayout = user?.accountType === 'admin' && /^\/admin(?:\/|$)/i.test(location.pathname)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -257,6 +259,10 @@ function AppRoutes() {
         </p>
       )}
 
+      {!checkingSession && !adminLayout && (
+        <Navbar key={location.pathname} user={user} onLogout={logout} loggingOut={loggingOut} />
+      )}
+
       <Routes>
 
         <Route
@@ -265,7 +271,6 @@ function AppRoutes() {
             user?.accountType === 'admin' ? <Navigate to="/admin" replace /> : demo && user.role === 'moderator'
               ? <Navigate to="/moderator" replace /> : <Home
               user={user}
-              onLogout={logout}
             />
           }
         />
@@ -282,13 +287,13 @@ function AppRoutes() {
           element={
             checkingSession
               ? null
-              : demo ? <Navigate to={demoHome} replace /> : <Login onLogin={login} />
+              : demo ? <Navigate to={demoHome} replace /> : <Login key="student" onLogin={login} />
           }
         />
 
         <Route path="/admin/login" element={checkingSession ? null :
           user?.accountType === 'admin' ? <Navigate to="/admin" replace /> : demo ? <Navigate to={demoHome} replace /> :
-          <Login administrator onLogin={fields => login(fields, true)} />} />
+          <Login key="admin" administrator onLogin={fields => login(fields, true)} />} />
 
         <Route path="/admin" element={protectedPage(
           <AdminLayout account={user} onLogout={logout} loggingOut={loggingOut} onDemo={switchDemo}
@@ -332,7 +337,7 @@ function AppRoutes() {
         <Route
           path="/my-listings"
           element={
-            protectedPage(<MyListings />)
+            protectedPage(<MyListings readOnly={demo} />)
           }
         />
 

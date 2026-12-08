@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Brand from '../components/Brand.jsx'
 import SearchBar from '../components/SearchBar.jsx'
@@ -15,56 +14,16 @@ function showSection(id) {
   section?.focus({ preventScroll: true })
   section?.scrollIntoView({ block: 'start' })
 }
-export default function Home({ user, onLogout }) {
+export default function Home({ user }) {
   const navigate = useNavigate()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [search, setSearch] = useState('')
   const listingsQuery = new URLSearchParams({ sort: 'newest', limit: '3' })
-  if (search) listingsQuery.set('search', search)
-  const menuButton = useRef(null)
   function searchMarketplace(keyword) {
     const query = new URLSearchParams()
     if (keyword) query.set('search', keyword)
     navigate({ pathname: '/marketplace', search: query.toString() })
   }
-  function jumpTo(id) {
-    setMenuOpen(false)
-    requestAnimationFrame(() => showSection(id))
-  }
-  function closeOnEscape(event) {
-    if (event.key === 'Escape' && menuOpen) {
-      setMenuOpen(false)
-      menuButton.current?.focus()
-    }
-  }
-  function closeMenu() { setMenuOpen(false) }
 
   return <div className="market-page campus-home">
-    <header className="market-header">
-      <nav className="market-width market-nav" aria-label="Main navigation" onKeyDown={closeOnEscape}>
-        <Brand className="market-brand" onClick={closeMenu} />
-        <button ref={menuButton} className="market-menu-toggle" type="button" aria-controls="market-navigation"
-          aria-expanded={menuOpen} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-          onClick={() => setMenuOpen(open => !open)}><span aria-hidden="true" /></button>
-        <div className="market-nav-items" id="market-navigation" data-open={menuOpen}>
-          <div className="market-links">
-            <button type="button" onClick={() => jumpTo('market-categories')}>Categories</button>
-            <Link to="/marketplace" onClick={closeMenu}>Marketplace</Link>
-          </div>
-          <div className="market-account">
-            {user ? <>
-              <Link to="/favorites" onClick={closeMenu}>Favorites</Link>
-              <Link to="/cart" onClick={closeMenu}>Cart</Link>
-              <Link to="/my-listings" onClick={closeMenu}>My Listings</Link>
-              <Link to="/requests" onClick={closeMenu}>Requests</Link>
-              {user.role === 'moderator' && <Link to="/moderator" onClick={closeMenu}>Moderation</Link>}
-              <Link to="/profile" onClick={closeMenu}>My profile</Link>
-              <button type="button" onClick={onLogout}>Log out</button>
-            </> : <Link to="/login" onClick={closeMenu}>Log in</Link>}
-          </div>
-        </div>
-      </nav>
-    </header>
     <main className="market-width market-main">
       <section className="market-hero" aria-labelledby="market-heading">
         <div className="market-welcome">
@@ -72,11 +31,11 @@ export default function Home({ user, onLogout }) {
           <h1 id="market-heading">Buy and sell <span>on campus</span></h1>
           <p>Secondhand textbooks, electronics, and university supplies for students.</p>
           <SearchBar className="market-search" label="Search marketplace" placeholder="Search listings"
-            search={search} onLiveSearch={setSearch} onSearch={searchMarketplace} />
+            onSearch={searchMarketplace} />
           <div className="market-hero-actions">
             <Link className="market-primary" to="/marketplace">Browse marketplace</Link>
             {!user && <Link className="market-sell" to="/register">Create an account</Link>}
-            <Link className="market-sell" to="/sell">+ Sell an item</Link>
+            {user?.accountType !== 'demo' && <Link className="market-sell" to="/sell">+ Sell an item</Link>}
           </div>
         </div>
         <div className="market-hero-media">
@@ -94,13 +53,11 @@ export default function Home({ user, onLogout }) {
       </section>
       <section className="market-section" id="market-listings" aria-labelledby="market-listings-title" tabIndex={-1}>
         <div className="home-section-heading">
-          <h2 id="market-listings-title">{search ? 'Matching listings' : 'Recent listings'}</h2>
-          <Link to={search ? `/marketplace?${new URLSearchParams({ search })}` : '/marketplace'}>
-            {search ? 'View all matches' : 'View all listings'}
-          </Link>
+          <h2 id="market-listings-title">Recent listings</h2>
+          <Link to="/marketplace">View all listings</Link>
         </div>
-        <ProductResults key={search} query={listingsQuery.toString()}
-          emptyMessage={search ? 'No listings match your search.' : 'No products are available yet.'} />
+        <ProductResults query={listingsQuery.toString()}
+          emptyMessage="No products are available yet." />
       </section>
     </main>
     <footer className="market-footer"><div className="market-width market-footer-content">
