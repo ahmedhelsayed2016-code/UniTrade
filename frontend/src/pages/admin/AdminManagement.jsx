@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AdminConfirmDialog, AdminEmpty, AdminLoading, AdminPagination, AdminSearchFilters, AdminTable } from '../../components/admin/AdminControls'
 import AdminRecordForm from '../../components/admin/AdminRecordForm'
 import { apiMessage } from '../../services/authForm'
@@ -33,7 +33,7 @@ function RecordValue({ field, value, explorer }) {
   </ul> : 'None'
   if (value && typeof value === 'object') return <RecordFields record={value} explorer={explorer} />
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
-  return value ?? '—'
+  return value ?? '-'
 }
 
 function RecordFields({ record, explorer }) {
@@ -71,9 +71,8 @@ function recordActions(collection, row, account, config) {
   return []
 }
 
-export default function AdminManagement({ collection, explorer = false }) {
+export default function AdminManagement({ collection, account, explorer = false }) {
   const config = resources[collection]
-  const { account } = useOutletContext()
   const [params, setParams] = useSearchParams()
   const record = params.get('record')
   const query = [...params].filter(([key]) => key !== 'record')
@@ -212,7 +211,7 @@ export default function AdminManagement({ collection, explorer = false }) {
     </section>}
     <AdminConfirmDialog open={Boolean(confirm)} title={confirm?.label ?? 'Confirm action'} busy={busy}
       onCancel={() => setConfirm(null)} onConfirm={run}>
-      <p>{confirm?.label === 'Archive account' ? 'This suspends sign-in and keeps the account’s history.'
+      <p>{confirm?.label === 'Archive account' ? 'This suspends sign-in and keeps the account's history.'
         : confirm?.label === 'Delete administrator' || confirm?.label === 'Delete review' ? 'This permanently removes the selected record.'
           : 'Apply this action to the selected record?'}</p>
     </AdminConfirmDialog>

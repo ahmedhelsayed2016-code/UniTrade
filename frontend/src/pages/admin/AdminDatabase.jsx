@@ -20,7 +20,7 @@ export default function AdminDatabase() {
       .catch(() => { if (active) setResult({ error: true }) })
     return () => { active = false }
   }, [attempt])
-  if (!result) return <AdminLoading label="Loading collections…" />
+  if (!result) return <AdminLoading label="Loading collections." />
   return <section className="admin-panel">
     <h2>Application collections</h2>
     {result.error ? <div role="alert"><p>Could not load collections.</p>
@@ -29,8 +29,8 @@ export default function AdminDatabase() {
   </section>
 }
 
-export function AdminCollection() {
+export function AdminCollection({ account }) {
   const { collection } = useParams()
-  return Object.hasOwn(resources, collection) ? <AdminManagement key={collection} collection={collection} explorer />
+  return Object.hasOwn(resources, collection) ? <AdminManagement key={collection} collection={collection} account={account} explorer />
     : <Navigate to="/admin/database" replace />
 }

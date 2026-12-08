@@ -16,7 +16,7 @@ function AdminSidebar({ expanded, onNavigate, onLogout, loggingOut }) {
         ))}
       </nav>
       <button className="admin-logout" type="button" onClick={onLogout} disabled={loggingOut}>
-        {loggingOut ? 'Logging out…' : 'Logout'}
+        {loggingOut ? 'Logging out.' : 'Logout'}
       </button>
     </aside>
   )
@@ -53,7 +53,7 @@ function AdminHeader({ title, account, expanded, onToggle, toggleRef, onDemo, de
   )
 }
 
-export default function AdminLayout({ account, onLogout, loggingOut, onDemo, demoBusy, onAccountChange }) {
+export default function AdminLayout({ account, onLogout, loggingOut, onDemo, demoBusy }) {
   const { pathname } = useLocation()
   const [openPath, setOpenPath] = useState(null)
   const [session, setSession] = useState({ state: 'loading' })
@@ -85,7 +85,7 @@ export default function AdminLayout({ account, onLogout, loggingOut, onDemo, dem
       <AdminSidebar expanded={expanded} onNavigate={() => setOpenPath(null)}
         onLogout={onLogout} loggingOut={loggingOut} />
       <main className="admin-main">
-        {session.state === 'loading' && <AdminLoading label="Verifying administrator session…" />}
+        {session.state === 'loading' && <AdminLoading label="Verifying administrator session." />}
         {session.state === 'error' && (
           <AdminEmpty title="Could not verify your administrator session" role="alert">
             <button type="button" className="admin-button" onClick={() => {
@@ -94,7 +94,7 @@ export default function AdminLayout({ account, onLogout, loggingOut, onDemo, dem
             }}>Try again</button>
           </AdminEmpty>
         )}
-        {session.state === 'ready' && <Outlet context={{ account, onLogout, onAccountChange }} />}
+        {session.state === 'ready' && <Outlet />}
       </main>
     </div>
   )
