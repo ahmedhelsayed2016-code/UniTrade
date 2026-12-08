@@ -183,7 +183,6 @@ export default function Requests({ user }) {
 
   return (
     <div className="market-page">
-      
       <main className="listing-page requests-page">
         <div className="listing-heading"><div><h1>Purchase Requests</h1><p className="listing-muted">Manage your purchases, sales, conversations and completed exchanges.</p></div>
           <button className="listing-button listing-secondary" disabled={busy || loading} onClick={() => run(async () => {})}>Refresh</button></div>
@@ -194,7 +193,7 @@ export default function Requests({ user }) {
         {loading && <p>Loading requests...</p>}
         {error && <p className="listing-error" role="alert">{error}</p>}
         {!loading && !visible.length && <div className="listing-panel listing-empty"><h2>No requests here yet</h2></div>}
-        {visible.map(request => <RequestCard key={request._id} request={request} user={user} busy={busy}
+        {visible.map(request => <RequestCard key={request._id} request={request} user={user} busy={busy || user.accountType === 'demo'}
           reviewed={reviewedIds.has(String(request._id))}
           onAction={handleAction}
           onMessage={(id, text) => run(() => sendMessage(id, text))}

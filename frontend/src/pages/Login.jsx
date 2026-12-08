@@ -6,7 +6,7 @@ import './Login.css'
 
 const invalidCredentials = 'Check your email and password, then try again.'
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, administrator = false }) {
   const { state } = useLocation()
   const [email, setEmail] = useState(state?.email ?? '')
   const [password, setPassword] = useState('')
@@ -55,8 +55,8 @@ export default function Login({ onLogin }) {
     <main className="register-page login-page">
       <section className="register-card login-card" aria-labelledby="login-heading">
         <header className="register-header">
-          <h1 id="login-heading">Login</h1>
-          <p>Use the email and password you registered with.</p>
+          <h1 id="login-heading">{administrator ? 'Administrator Login' : 'Login'}</h1>
+          <p>{administrator ? 'Use your administrator email and password.' : 'Use the email and password you registered with.'}</p>
         </header>
 
         <form noValidate onSubmit={handleSubmit} onChange={clearFeedback}>
@@ -120,7 +120,10 @@ export default function Login({ onLogin }) {
         <p className="register-status" role="status">{message}</p>
 
         <footer className="register-footer">
-          Don’t have an account? <Link to="/register">Create Account</Link>
+          {administrator ? <Link to="/login">Student or moderator login</Link> : <>
+            Don’t have an account? <Link to="/register">Create Account</Link>
+            {' · '}<Link to="/admin/login">Administrator Login</Link>
+          </>}
           {' · '}<Link to="/">Home</Link>
         </footer>
       </section>

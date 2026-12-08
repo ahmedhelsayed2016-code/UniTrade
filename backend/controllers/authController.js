@@ -1,6 +1,8 @@
 import * as service from "../services/authService.js";
 
-const cookieOptions = {
+import { adminProfile, loginAdmin, adminSessionAge } from "../services/adminService.js";
+
+export const cookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -31,8 +33,15 @@ export async function login(req, res) {
     });
 }
 
+export async function adminLogin(req, res) {
+    const { token, admin } = await loginAdmin(req.body);
+    res.cookie("token", token, { ...cookieOptions, maxAge: adminSessionAge });
+    res.json({ admin });
+}
+
 export function logout(req, res) {
     res.clearCookie("token", cookieOptions);
+    res.clearCookie("adminReturn", { ...cookieOptions, path: "/api/auth/demo/exit" });
 
     res.status(200).json({
         message: "Logged out successfully"
@@ -40,13 +49,7 @@ export function logout(req, res) {
 }
 
 export async function getProfile(req, res) {
-    const student = await service.getProfile(
-        req.cookies?.token
-    );
-
-    res.status(200).json({
-        student
-    });
+    res.json(req.admin ? { admin: adminProfile(req.admin) } : { student: service.studentProfile(req.student) });
 }
 
 export async function updateProfile(req, res) {

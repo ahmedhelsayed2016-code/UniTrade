@@ -1,6 +1,6 @@
 import {
-    getSessionStudent
-} from "../middleware/requireStudent.js";
+    getSessionAccount
+} from "../middleware/requireAccount.js";
 
 export function requestData(req) {
     return {
@@ -8,6 +8,6 @@ export function requestData(req) {
         params: req.params,
         query: req.query,
         studentId: req.student?._id,
-        sessionStudent: () => getSessionStudent(req)
+        sessionAccount: () => getSessionAccount(req)
     };
 }

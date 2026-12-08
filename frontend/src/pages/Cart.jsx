@@ -5,7 +5,7 @@ import { getCart, removeFromCart } from '../services/commerceService.js'
 import { requestCartItems, contactCartSeller } from '../services/communityService.js'
 import { apiMessage } from '../services/authForm.js'
 
-export default function Cart() {
+export default function Cart({ readOnly = false }) {
   const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -93,7 +93,6 @@ export default function Cart() {
 
   return (
     <div className="market-page">
-      
 
       <main className="listing-page commerce-page cart-page">
         <div className="listing-heading">
@@ -121,11 +120,11 @@ export default function Cart() {
                   <p>{products.length} {products.length === 1 ? 'item' : 'items'} · EGP {subtotal.toLocaleString('en-EG')}</p>
                 </div>
                 <div className="listing-row-actions">
-                  {products.length > 1 && <button className="listing-button" disabled={Boolean(busyId) || !canRequest}
+                  {products.length > 1 && <button className="listing-button" disabled={readOnly || Boolean(busyId) || !canRequest}
                     onClick={() => handleRequest(products)}>
                     {busyId === sellerId ? 'Sending...' : `Buy All ${products.length} Items`}
                   </button>}
-                  <button className="listing-button listing-secondary" disabled={Boolean(busyId) || !canRequest}
+                  <button className="listing-button listing-secondary" disabled={readOnly || Boolean(busyId) || !canRequest}
                     onClick={() => openContact(sellerId)}>Contact Seller</button>
                 </div>
               </header>
@@ -141,21 +140,21 @@ export default function Cart() {
                   </div>
                   <div className="listing-row-actions">
                     <button className={products.length > 1 ? 'listing-button listing-secondary' : 'listing-button'}
-                      disabled={Boolean(busyId) || !seller?._id || product.status !== 'available'} onClick={() => handleRequest([product])}>
+                      disabled={readOnly || Boolean(busyId) || !seller?._id || product.status !== 'available'} onClick={() => handleRequest([product])}>
                       {busyId === product._id ? 'Sending...' : products.length > 1 ? 'Buy This Item' : 'Buy Now'}
                     </button>
-                    <button className="listing-button listing-danger" disabled={Boolean(busyId)} onClick={() => handleRemove(product._id)}>Remove</button>
+                    <button className="listing-button listing-danger" disabled={readOnly || Boolean(busyId)} onClick={() => handleRemove(product._id)}>Remove</button>
                   </div>
                 </article>
               ))}
               {contactGroup === sellerId && <form className="listing-panel community-form" onSubmit={event => handleContact(event, products)}>
                 <label>Message about {products.length === 1 ? 'this item' : 'these items'}
-                  <textarea value={message} onChange={event => setMessage(event.target.value)} rows={3} maxLength={500} required disabled={Boolean(busyId)} />
+                  <textarea value={message} onChange={event => setMessage(event.target.value)} rows={3} maxLength={500} required disabled={readOnly || Boolean(busyId)} />
                 </label>
                 <p className="listing-muted">This does not place an order or remove items from your cart.</p>
                 <div className="listing-actions">
-                  <button type="button" className="listing-button listing-secondary" disabled={Boolean(busyId)} onClick={() => setContactGroup(null)}>Cancel</button>
-                  <button className="listing-button" disabled={Boolean(busyId)}>Send message</button>
+                  <button type="button" className="listing-button listing-secondary" disabled={readOnly || Boolean(busyId)} onClick={() => setContactGroup(null)}>Cancel</button>
+                  <button className="listing-button" disabled={readOnly || Boolean(busyId)}>Send message</button>
                 </div>
               </form>}
             </section>

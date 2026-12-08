@@ -36,7 +36,6 @@ export default function Marketplace() {
 
   return (
     <div className="market-page marketplace">
-      
       <main className="market-width market-main">
         <h1 className="marketplace-title">Marketplace</h1>
         <div className="marketplace-layout">

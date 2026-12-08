@@ -15,6 +15,10 @@ export default function Navbar({ user, onLogout, loggingOut }) {
 const [open, setOpen] = useState(false)
 const menuButton = useRef(null)
 const close = () => setOpen(false)
+const admin = user?.accountType === 'admin'
+const demo = user?.accountType === 'demo'
+const moderatorDemo = demo && user.role === 'moderator'
+const home = admin ? '/admin' : moderatorDemo ? '/moderator' : '/'
 
 function handleKeyDown(event) {
     if (event.key === 'Escape' && open) {
@@ -26,7 +30,7 @@ function handleKeyDown(event) {
 return (
     <header className="unitrade-header">
     <nav className="unitrade-nav" aria-label="Main navigation" onKeyDown={handleKeyDown}>
-        <Brand className="unitrade-brand" onClick={close} />
+        <Brand className="unitrade-brand" to={home} onClick={close} />
         <button ref={menuButton} type="button" className="unitrade-toggle"
         aria-controls="unitrade-navigation" aria-expanded={open}
         aria-label={open ? 'Close navigation' : 'Open navigation'}
@@ -37,19 +41,21 @@ return (
         </button>
         <div id="unitrade-navigation" className={`unitrade-navigation${open ? ' is-open' : ''}`}>
         <div className="unitrade-links">
-            <NavLink to="/" end onClick={close}>Home</NavLink>
+            {!admin && !moderatorDemo && <NavLink to="/" end onClick={close}>Home</NavLink>}
             <NavLink to="/marketplace" onClick={close}>Marketplace</NavLink>
-            {user && studentLinks.map(([path, label]) => (
+            {user && !admin && !moderatorDemo && studentLinks.map(([path, label]) => (
+            (!demo || path !== '/sell') &&
             <NavLink key={path} to={path} onClick={close}>{label}</NavLink>
             ))}
-            {user?.role === 'moderator' && <NavLink to="/moderator" onClick={close}>Moderation</NavLink>}
+            {(admin || user?.role === 'moderator') && <NavLink to="/moderator" onClick={close}>Moderation</NavLink>}
         </div>
         <div className="unitrade-account">
             {user ? <>
-            <NavLink to="/profile" onClick={close}>My Profile</NavLink>
-            <button type="button" disabled={loggingOut} onClick={() => { close(); onLogout() }}>
+            {admin && <NavLink to="/admin" onClick={close}>Administrator dashboard</NavLink>}
+            {!admin && !moderatorDemo && <NavLink to="/profile" onClick={close}>My Profile</NavLink>}
+            {!demo && <button type="button" disabled={loggingOut} onClick={() => { close(); onLogout() }}>
                 {loggingOut ? 'Logging out...' : 'Log out'}
-            </button>
+            </button>}
             </> : <>
             <NavLink to="/login" onClick={close}>Login</NavLink>
             <NavLink to="/register" onClick={close}>Register</NavLink>

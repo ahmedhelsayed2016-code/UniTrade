@@ -24,7 +24,6 @@ export default function Home({ user }) {
   }
 
   return <div className="market-page campus-home">
-    
     <main className="market-width market-main">
       <section className="market-hero" aria-labelledby="market-heading">
         <div className="market-welcome">
@@ -36,7 +35,7 @@ export default function Home({ user }) {
           <div className="market-hero-actions">
             <Link className="market-primary" to="/marketplace">Browse marketplace</Link>
             {!user && <Link className="market-sell" to="/register">Create an account</Link>}
-            <Link className="market-sell" to="/sell">+ Sell an item</Link>
+            {user?.accountType !== 'demo' && <Link className="market-sell" to="/sell">+ Sell an item</Link>}
           </div>
         </div>
         <div className="market-hero-media">

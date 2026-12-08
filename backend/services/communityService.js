@@ -700,7 +700,8 @@ export const getModeration = async () => {
 
 export const moderateProduct = async ({
     params,
-    body
+    body,
+    sourceReportId
 }) => {
     const id = validId(params.id);
 
@@ -752,6 +753,13 @@ export const moderateProduct = async ({
     const product = await mongoose.connection.transaction(
         async session => {
 
+            if (sourceReportId) {
+                const open = await Report.updateOne(
+                    { _id: sourceReportId, product: id, status: "open" },
+                    { $inc: { __v: 1 } }, { session, timestamps: false }
+                );
+                if (!open.matchedCount) throw new HttpError(409, "Report already resolved.");
+            }
             const listing = await Product.findOneAndUpdate(
                 filter,
                 {

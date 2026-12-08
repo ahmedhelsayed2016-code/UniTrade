@@ -67,7 +67,6 @@ function EditListing({ id }) {
   return (
     <div className="market-page">
 
-      
 
       <main className="listing-page">
 

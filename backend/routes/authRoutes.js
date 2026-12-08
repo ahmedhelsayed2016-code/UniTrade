@@ -3,6 +3,7 @@ import express from "express";
 import {
     register,
     login,
+    adminLogin,
     logout,
     getProfile,
     updateProfile,
@@ -20,6 +21,10 @@ import {
 import {
     authRateLimit
 } from "../middleware/authRateLimit.js";
+
+import { requireAccount } from "../middleware/requireAccount.js";
+import { requireAdmin } from "../middleware/requireAdmin.js";
+import { enterDemo, exitDemo } from "../middleware/demoSession.js";
 
 const router = express.Router();
 
@@ -51,6 +56,10 @@ router.post(
     login
 );
 
+router.post("/admin/login", readLoginBody, authRateLimit(30, 5), adminLogin);
+router.post("/demo/enter", requireAccount, requireAdmin, readLoginBody, enterDemo);
+router.post("/demo/exit", exitDemo);
+
 router.post(
     "/logout",
     logout
@@ -58,6 +67,7 @@ router.post(
 
 router.get(
     "/me",
+    requireAccount,
     getProfile
 );
 

@@ -61,7 +61,7 @@ function ListingPreview({ product }) {
   )
 }
 
-export default function ModeratorDashboard() {
+export default function ModeratorDashboard({ admin = false, readOnly = false }) {
   const [dashboard, setDashboard] = useState({
     pending: [],
     available: [],
@@ -166,6 +166,8 @@ export default function ModeratorDashboard() {
   }
 
   function moderate(product, action) {
+    if (readOnly) return
+
     const messages = {
       reject: 'Are you sure you want to reject this listing?',
       remove: 'Are you sure you want to remove this listing?'
@@ -188,7 +190,7 @@ export default function ModeratorDashboard() {
   }
 
   function handleDismiss(reportId) {
-    if (!window.confirm('Dismiss this report?')) {
+    if (readOnly || !window.confirm('Dismiss this report?')) {
       return
     }
 
@@ -198,8 +200,6 @@ export default function ModeratorDashboard() {
   return (
     <div className="market-page">
 
-      
-
       <main className="listing-page moderator-page">
 
         <div className="listing-heading">
@@ -207,7 +207,9 @@ export default function ModeratorDashboard() {
             <h1>Moderator Dashboard</h1>
 
             <p className="listing-muted">
-              Manage listings and investigate reported products.
+              {admin
+                ? 'Review listings and reports as an administrator.'
+                : 'Manage listings and investigate reported products.'}
             </p>
           </div>
 
@@ -293,7 +295,7 @@ export default function ModeratorDashboard() {
 
                   <button
                     className="listing-button"
-                    disabled={busy}
+                    disabled={busy || readOnly}
                     onClick={() => moderate(product, 'approve')}
                   >
                     Approve
@@ -301,7 +303,7 @@ export default function ModeratorDashboard() {
 
                   <button
                     className="listing-button listing-danger"
-                    disabled={busy}
+                    disabled={busy || readOnly}
                     onClick={() => moderate(product, 'reject')}
                   >
                     Reject
@@ -339,7 +341,7 @@ export default function ModeratorDashboard() {
 
                   <button
                     className="listing-button listing-danger"
-                    disabled={busy}
+                    disabled={busy || readOnly}
                     onClick={() => moderate(product, 'remove')}
                   >
                     Remove Listing
@@ -387,7 +389,7 @@ export default function ModeratorDashboard() {
 
                   <button
                     className="listing-button listing-secondary"
-                    disabled={busy}
+                    disabled={busy || readOnly}
                     onClick={() => handleDismiss(report._id)}
                   >
                     Dismiss Report
@@ -403,7 +405,7 @@ export default function ModeratorDashboard() {
 
                       <button
                         className="listing-button listing-danger"
-                        disabled={busy}
+                        disabled={busy || readOnly}
                         onClick={() =>
                           moderate(report.product, 'remove')
                         }

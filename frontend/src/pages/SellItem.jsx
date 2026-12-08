@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import ProductForm from '../components/ProductForm.jsx'
 import { createProduct } from '../services/productService.js'
 
-export default function SellItem() {
+export default function SellItem({ readOnly = false }) {
 
   const navigate = useNavigate()
 
@@ -17,7 +17,6 @@ export default function SellItem() {
   return (
     <div className="market-page">
 
-      
 
       <main className="listing-page">
 
@@ -28,6 +27,7 @@ export default function SellItem() {
         </p>
 
         <ProductForm
+          readOnly={readOnly}
           onSubmit={handleCreate}
           buttonText="Publish listing"
         />

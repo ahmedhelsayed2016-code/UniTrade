@@ -15,6 +15,8 @@ import {
     outboxPath
 } from "./config/mail.js";
 
+import Admin from "./models/Admin.js";
+import adminRoutes from "./routes/adminRoutes.js";
 import Student from "./models/Student.js";
 import Product from "./models/Product.js";
 import PurchaseRequest from "./models/PurchaseRequest.js";
@@ -29,6 +31,7 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { protectDemo } from "./middleware/demoSession.js";
 
 if (!process.env.JWT_SECRET) {
     throw new Error(
@@ -49,6 +52,7 @@ const ensureDatabaseReady = () => {
         dbInitPromise = connectDB()
             .then(() =>
                 Promise.all([
+                    Admin.init(),
                     Student.init(),
                     Product.init(),
                     PurchaseRequest.init(),
@@ -98,6 +102,8 @@ app.use(async (req, res, next) => {
     }
 });
 
+app.use("/api", protectDemo);
+app.use("/api/admin", adminRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use("/api/products", productRoutes);

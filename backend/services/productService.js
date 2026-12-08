@@ -257,7 +257,7 @@ export const getMine = async ({ params, studentId }) => {
 
 export const getImage = async ({
     params,
-    sessionStudent
+    sessionAccount
 }) => {
     let product = await Product.findOne({
         _id: params.id,
@@ -265,15 +265,15 @@ export const getImage = async ({
     }).select("imageUrl");
 
     if (!product) {
-        const student = await sessionStudent();
+        const account = await sessionAccount();
 
-        if (student) {
+        if (account) {
             const filter =
-                student.role === "moderator"
+                account.admin || account.student.role === "moderator"
                     ? { _id: params.id }
                     : {
                         _id: params.id,
-                        seller: student._id,
+                        seller: account.student._id,
                         status: { $ne: "removed" }
                     };
 
@@ -344,8 +344,11 @@ export const createProduct = async ({
 export const updateProduct = async ({
     params,
     body,
-    studentId
+    studentId,
+    expectedUpdatedAt
 }) => {
+    const filter = editableListing(params, studentId);
+    if (expectedUpdatedAt) filter.updatedAt = expectedUpdatedAt;
     const updates = {
         ...productFields(body),
         status: "pending"
@@ -354,7 +357,7 @@ export const updateProduct = async ({
     let uploaded;
 
     const exists = await Product.exists(
-        editableListing(params, studentId)
+        filter
     );
 
     if (!exists) {
@@ -386,7 +389,7 @@ export const updateProduct = async ({
 
                 const previous = await Product
                     .findOne(
-                        editableListing(params, studentId)
+                        filter
                     )
                     .select("+imagePublicId")
                     .session(session);
@@ -395,7 +398,7 @@ export const updateProduct = async ({
 
                 const listing =
                     await Product.findOneAndUpdate(
-                        editableListing(params, studentId),
+                        filter,
                         { $set: updates },
                         {
                             returnDocument: "after",
