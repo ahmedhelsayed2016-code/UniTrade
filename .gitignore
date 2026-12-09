@@ -15,3 +15,6 @@ build/
 
 # Local email and test output
 .mail-outbox/
+
+# Do not commit project export archives.
+/UniTrade*.zip
