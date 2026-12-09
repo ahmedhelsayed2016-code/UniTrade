@@ -236,7 +236,7 @@ function AppRoutes() {
   return (
     <>
       {demo && <aside className="admin-demo-banner" aria-label="Demo Mode">
-        <span><strong>{user.role === 'moderator' ? 'Moderator' : 'Student'} demo</strong> · Read-only preview. Editing, purchases, and moderation actions are unavailable.</span>
+        <span><strong>{user.role === 'moderator' ? 'Moderator' : 'Student'} demo</strong> � Read-only preview. Editing, purchases, and moderation actions are unavailable.</span>
         <button className="admin-button" type="button" disabled={demoBusy || loggingOut} onClick={() => switchDemo()}>Exit Demo</button>
         <button className="admin-button" type="button" disabled={demoBusy || loggingOut} onClick={logout}>Logout</button>
       </aside>}
@@ -290,15 +290,15 @@ function AppRoutes() {
 
         <Route path="/admin" element={protectedPage(
           <AdminLayout account={user} onLogout={logout} loggingOut={loggingOut} onDemo={switchDemo}
-            demoBusy={demoBusy} onAccountChange={setUser} />, 'admin'
+            demoBusy={demoBusy} />, 'admin'
         )}>
           <Route index element={<AdminDashboard />} />
           {Object.entries(resources).map(([collection, { path }]) => (
-            <Route key={path} path={path} element={<AdminManagement key={collection} collection={collection} />} />
+            <Route key={path} path={path} element={<AdminManagement key={collection} collection={collection} account={user} />} />
           ))}
           <Route path="database" element={<AdminDatabase />} />
-          <Route path="database/:collection" element={<AdminCollection />} />
-          <Route path="settings" element={<AdminSettings />} />
+          <Route path="database/:collection" element={<AdminCollection account={user} />} />
+          <Route path="settings" element={<AdminSettings account={user} onLogout={logout} onAccountChange={setUser} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
 

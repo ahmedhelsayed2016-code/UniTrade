@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
 import AdminRecordForm from '../../components/admin/AdminRecordForm'
 import { updateAdminProfile, changeAdminPassword } from '../../services/adminService'
 import { passwordField, resources } from './adminResources'
@@ -9,8 +8,7 @@ const passwordFields = [
   passwordField
 ]
 
-export default function AdminSettings() {
-  const { account, onLogout, onAccountChange } = useOutletContext()
+export default function AdminSettings({ account, onLogout, onAccountChange }) {
   const [notice, setNotice] = useState('')
   const [passwordKey, setPasswordKey] = useState(0)
   return <div className="admin-overview">
